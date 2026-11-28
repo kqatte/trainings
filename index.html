@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Тренировки · Егор</title>
-<meta name="theme-color" content="#983029">
+<meta name="theme-color" content="#232b37">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Тренировки">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -25,13 +25,13 @@
 @font-face{font-family:"Tilda Sans";src:url(fonts/TildaSans-Light.woff2) format("woff2"),url(fonts/TildaSans-Light.otf) format("opentype"),url(fonts/TildaSans-Light.ttf) format("truetype");font-weight:300;font-display:swap}
 @font-face{font-family:"Tilda Sans";src:url(fonts/TildaSans-Regular.woff2) format("woff2"),url(fonts/TildaSans-Regular.otf) format("opentype"),url(fonts/TildaSans-Regular.ttf) format("truetype");font-weight:400 800;font-display:swap}
 @font-face{font-family:"Rozoviy Chulock";src:url(fonts/RozoviyChulock.woff2) format("woff2"),url(fonts/RozoviyChulock.otf) format("opentype"),url(fonts/RozoviyChulock.ttf) format("truetype");font-display:swap}
-:root{color-scheme:light dark;
+:root{color-scheme:dark;
 --cream:#f3f0e2;--coral:#ba5350;--brick:#983029;--steel:#8b98a0;--slate:#3c4756;--navy:#232b37;
 --bg:light-dark(var(--cream),var(--navy));--ink:light-dark(var(--navy),var(--cream));--mute:light-dark(#5b6673,var(--steel));
 --card:light-dark(#fbf9f1,#2c3542);--line:light-dark(#dcd7c3,var(--slate));--acc:light-dark(var(--brick),var(--coral));--acc2:var(--coral);--acc-ink:var(--cream);
 --ok:light-dark(var(--navy),var(--cream));--ok-ink:light-dark(var(--cream),var(--navy));
 --fh:LACK,Jost,system-ui,sans-serif;--fb:"Tilda Sans",Manrope,system-ui,sans-serif;--fs:"Rozoviy Chulock","Marck Script",cursive}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root,:root[data-theme]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.5 var(--fb);overflow-x:clip;
