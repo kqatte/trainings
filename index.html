@@ -91,8 +91,9 @@ a.card,button.card{display:block;width:100%;text-align:left;border:0;color:inher
 .chev{color:var(--mute);flex:none}
 /* программа */
 .strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px;margin:0 -16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}
-.wstrip{align-items:center;padding-inline:calc(50% - 72px);scroll-padding-inline:0}
-.wstrip .chip{scroll-snap-align:center;width:144px;min-height:64px;padding:10px 16px;border-radius:18px;transform:scale(var(--k,.86));transform-origin:center;transition:transform .12s ease-out,background .2s}
+.wstrip{align-items:center;padding-inline:calc(50% - 72px);scroll-padding-inline:0;overscroll-behavior-x:contain;cursor:grab;-webkit-user-select:none;user-select:none}
+.wstrip.drag{scroll-snap-type:none;cursor:grabbing}
+.wstrip .chip{scroll-snap-align:center;width:144px;min-height:64px;padding:10px 16px;border-radius:18px;transform:scale(var(--k,.86));transform-origin:center;will-change:transform;transition:background .2s}
 .wstrip .chip.now{box-shadow:inset 0 0 0 2px var(--acct);margin-right:18px}
 .wstrip .chip.now small{color:var(--acct)}
 .wstrip .chip.on.now small{color:inherit}
@@ -656,7 +657,20 @@ function mountStrip() {
   s.scrollLeft = stripPrev !== null ? stripPrev : target; stripPrev = null;
   if (smooth) s.scrollTo({left: target, behavior: 'smooth'}); else s.scrollLeft = target;
   scaleStrip(s);
-  let raf = 0; s.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => scaleStrip(s)); }, {passive: true});
+  let raf = 0; s.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; scaleStrip(s); }); }, {passive: true});
+  // перетаскивание мышью/трекпадом с кнопкой — на компьютере; на телефоне работает родная прокрутка пальцем
+  let x0 = null, l0 = 0, moved = false;
+  s.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; x0 = e.clientX; l0 = s.scrollLeft; moved = false; });
+  addEventListener('pointermove', e => { if (x0 === null) return; const dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) > 4) { moved = true; s.classList.add('drag'); }
+    if (moved) s.scrollLeft = l0 - dx; });
+  addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; if (!moved) return;
+    s.dataset.moved = '1'; setTimeout(() => delete s.dataset.moved, 0);
+    const mid = s.scrollLeft + s.clientWidth / 2; let best = null, bd = 1e9;
+    s.querySelectorAll('.chip').forEach(c => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = c; } });
+    const left = best.offsetLeft + best.offsetWidth / 2 - s.clientWidth / 2;
+    s.scrollTo({left, behavior: 'smooth'});
+    setTimeout(() => s.classList.remove('drag'), 350); });
 }
 
 /* ---------- роутер ---------- */
@@ -683,6 +697,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,a,[data-close]'); if (!t) return;
   const m = curDay();
   if (t.hasAttribute('data-close')) { closeSheet(); return; }
+  if (t.dataset.week && $('#wstrip')?.dataset.moved) return;
   if (t.dataset.week) { stripPrev = $('#wstrip')?.scrollLeft ?? null; week = getW(+t.dataset.week); rerender(); return; }
   if (t.dataset.go) { location.hash = t.dataset.go; return; }
   if (t.dataset.set) {
