@@ -8,6 +8,7 @@
 | Илья | `ilya/` | https://kqatte.github.io/trainings/ilya/ |
 | Степа | `stepa/` | https://kqatte.github.io/trainings/stepa/ |
 | Дима | `dima/` | https://kqatte.github.io/trainings/dima/ |
+| Давид | `david/` | https://kqatte.github.io/trainings/david/ |
 
 ## Как устроено
 - `<имя>/index.html` — само приложение, одинаковое для всех: в каждой папке подопечного лежит его копия.
