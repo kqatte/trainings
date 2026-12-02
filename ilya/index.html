@@ -229,6 +229,7 @@ nav.tabs a.on{color:var(--acct);background:var(--fill)}
 <script>
 {
 const P = window.PROGRAM, W = P.weeks, C = P.client;
+const U = C.unit || 'кг'; // единица веса снарядов: кг или lbs
 document.title = 'Тренировки · ' + C.name;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -303,7 +304,7 @@ function minutes(d) {
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? b : c; };
 const parsePlan = p => {
   if (!p) return {};
-  const kg = (p.match(/^([\d]+(?:[.,]\d+)?)\s*кг/) || [])[1];
+  const kg = (p.match(/^([\d]+(?:[.,]\d+)?)\s*(?:кг|lbs|lb)/) || [])[1];
   const reps = (p.match(/×\s*(\d+)/) || [])[1];
   return {kg: kg ? kg.replace('.', ',') : '', reps: reps || ''};
 };
@@ -335,7 +336,7 @@ function whatsNew(w, d) {
   exs(d).forEach(it => {
     const e = wEntry(it.name);
     if (e) { const cur = e.pts.find(p => p[0] === w.n), prev = valAt(e, w.n - 1);
-      if (cur && prev && cur[1] > prev[1]) out.push(`<b>${esc(it.name)}</b>: ${num(cur[1])} кг <span style="opacity:.75">(было ${num(prev[1])})</span>`); }
+      if (cur && prev && cur[1] > prev[1]) out.push(`<b>${esc(it.name)}</b>: ${num(cur[1])} ${U} <span style="opacity:.75">(было ${num(prev[1])})</span>`); }
     const pm = (it.note || '').match(/планка\s*(\d+)/);
     if (pm) { const pr = P.plank.filter(x => x[0] < w.n && !DL.includes(x[0])).pop(); if (pr && +pm[1] > pr[1]) out.push(`<b>Планка</b>: ${pm[1]} с <span style="opacity:.75">(было ${pr[1]})</span>`); }
   });
@@ -349,7 +350,7 @@ function lastTime(wn, dn, name) {
   }
   const h = hist[hist.length - 1]; if (!h) return '';
   const [w, d, it, i] = h;
-  const facts = it.sets.map((s, k) => log.s[sid(w.n, d.n, i, k)]).filter(f => f && (f.kg || f.reps)).map(f => `${f.kg || '—'} кг × ${f.reps || '—'}`);
+  const facts = it.sets.map((s, k) => log.s[sid(w.n, d.n, i, k)]).filter(f => f && (f.kg || f.reps)).map(f => `${f.kg || '—'} ${U} × ${f.reps || '—'}`);
   const plans = it.sets.filter(s => s.plan && !s.warm).map(s => s.plan);
   const what = facts.length ? esc(facts.join(', ')) : plans.length ? esc(plans.join(', ')) : esc(it.note);
   return `<p class="prev"><span class="sub">В прошлый раз, неделя ${w.n}:</span> ${what}</p>`;
@@ -451,12 +452,12 @@ function vToday() {
   <section class="card"><div class="row"><h3>Эта неделя</h3><span class="sub">${w.days.filter(x => dayStat(w, x).pct === 1).length} из ${w.days.filter(x => x.kind === 'gym').length}</span></div>
     <div class="wk">${w.days.map(x => { const s = dayStat(w, x), done = s.pct === 1; return `<a class="${done ? 'done' : ''} ${x === d ? 'cur' : ''}" href="#t-w${w.n}-d${x.n}" aria-label="День ${x.n}, ${esc(dayName(x))}${done ? ', сделано' : ''}"><i>${done ? I.ck.replace('<svg', '<svg width="18" height="18"') : x.n}</i>${esc(dayName(x))}</a>`; }).join('')}</div>
   </section>
-  <section class="st"><div class="row"><h2>Твой прогресс</h2><a href="#progress" class="sub" style="text-decoration:none;color:var(--acct);font-weight:600">Все</a></div>
+  ${pk0 && pk1 && pk1[1] !== pk0[1] || best ? `<section class="st"><div class="row"><h2>Твой прогресс</h2><a href="#progress" class="sub" style="text-decoration:none;color:var(--acct);font-weight:600">Все</a></div>
     <div class="pr">
       ${pk0 && pk1 ? `<a class="card" href="#progress"><p class="cap">Планка</p><p class="v">${pk1[1]} с</p><p class="cap">было ${pk0[1]} с · +${pk1[1] - pk0[1]} с</p></a>` : ''}
-      ${best ? `<a class="card" href="#progress" data-ex="${esc(best.e.name)}"><p class="cap">${esc(best.e.name)}</p><p class="v">${num(best.b.v)} кг</p><p class="cap">было ${num(best.a.v)} кг · ×${num(Math.round(best.b.v / best.a.v * 10) / 10)}</p></a>` : ''}
+      ${best ? `<a class="card" href="#progress" data-ex="${esc(best.e.name)}"><p class="cap">${esc(best.e.name)}</p><p class="v">${num(best.b.v)} ${U}</p><p class="cap">было ${num(best.a.v)} ${U} · ×${num(Math.round(best.b.v / best.a.v * 10) / 10)}</p></a>` : ''}
     </div>
-  </section>
+  </section>` : ''}
   ${standalone ? '' : `<button class="card remind" data-install><span class="ic">${I.home}</span><span style="flex:1"><b style="font-weight:600">Добавь на экран «Домой»</b><br><span class="sub">Приложение будет открываться в одно касание</span></span><span class="chev">${I.chev}</span></button>`}
   </div>`;
 }
@@ -493,14 +494,14 @@ function vDay(wn, dn, from) {
     if (it.cardio) {
       const on = carDone(w.n, d.n, i, it), warm = firstCardio; firstCardio = false;
       return `<section class="card cardio ${on ? 'on' : ''}"><button class="ck ${on ? 'on' : ''}" data-car="${i}" aria-pressed="${on}" aria-label="Отметить: ${esc(it.name)}">${I.ck}</button>
-        <div><h3>${esc(it.name)}${it.min ? ` · ${it.min} мин` : ''}</h3><p class="sub">${warm ? 'Разминка, пульс до 130' : 'Кардио, пульс до 135. Лестница: скорость 6–7, дорожка: 5–6 с небольшим наклоном'}</p></div></section>`;
+        <div><h3>${esc(it.name)}${it.min ? ` · ${it.min} мин` : ''}</h3><p class="sub">${it.note ? esc(it.note) : warm ? 'Разминка, пульс до 130' : 'Кардио, пульс до 135. Лестница: скорость 6–7, дорожка: 5–6 с небольшим наклоном'}</p></div></section>`;
     }
     n++;
     const exOn = it.sets.every((s, k) => setDone(w.n, d.n, i, k, s)), hasPlan = it.sets.some(s => s.plan);
     const rows = it.sets.map((s, k) => {
       const id = sid(w.n, d.n, i, k), v = log.s[id] || {}, on = setDone(w.n, d.n, i, k, s), pp = parsePlan(s.plan), lb = setLabel(it.sets, k);
       return `<div class="tg set ${on ? 'on' : ''}"><div><p class="lb">${lb}</p>${s.plan && s.plan !== 'разминка' ? `<p class="pl">${esc(s.plan)}</p>` : ''}</div>
-        <input inputmode="decimal" enterkeyhint="next" aria-label="${lb}: вес, кг" data-in="${id}" data-f="kg" value="${esc(v.kg)}" placeholder="${esc(pp.kg)}">
+        <input inputmode="decimal" enterkeyhint="next" aria-label="${lb}: вес, ${U}" data-in="${id}" data-f="kg" value="${esc(v.kg)}" placeholder="${esc(pp.kg)}">
         <input inputmode="numeric" enterkeyhint="next" aria-label="${lb}: повторы" data-in="${id}" data-f="reps" value="${esc(v.reps)}" placeholder="${esc(pp.reps)}">
         <button class="ck ${on ? 'on' : ''}" data-set="${i}:${k}" aria-pressed="${on}" aria-label="${lb} выполнен">${I.ck}</button></div>`;
     }).join('');
@@ -513,7 +514,7 @@ function vDay(wn, dn, from) {
       ${it.video ? `<div class="links"><a class="lk" href="${esc(it.video)}" target="_blank" rel="noopener">${I.play}Техника выполнения</a></div>` : ''}
       ${hasPlan ? `<details style="margin-top:8px"><summary>${I.chev.replace('width="18" height="18"', '')}Задача от тренера</summary><p class="task" style="margin-top:2px">${esc(it.note)}</p></details>` : `<p class="task"><b>Задача:</b> ${esc(it.note)}</p>`}
       <div class="tbl"><div class="tg th"><span>Подходы${hasPlan ? ' и план' : ''}</span><span class="f">Фактически</span><span></span></div>
-      <div class="tg th2"><span></span><span>кг</span><span>раз</span><span></span></div>${rows}</div>
+      <div class="tg th2"><span></span><span>${U}</span><span>раз</span><span></span></div>${rows}</div>
       ${lastTime(w.n, d.n, it.name)}
       ${it.fact ? `<p class="quote"><span class="sub">Записано:</span> ${esc(it.fact)}</p>` : ''}
       ${it.comment ? `<p class="quote"><span class="sub">Твой комментарий:</span> ${esc(it.comment)}</p>` : ''}
@@ -539,7 +540,9 @@ function chartBlock(id, label, pts, unit, headline) {
 function vProgress() {
   const gd = gymDays(), doneDays = gd.filter(([w, d]) => dayStat(w, d).pct === 1).length;
   const sets = gd.reduce((a, [w, d]) => a + dayStat(w, d).done, 0);
-  const list = P.weights.map(e => { const s = series(e); return {e, s, a: s[0], b: s[s.length - 1]}; }).filter(x => x.s.length >= 2);
+  const auto = [...new Set(W.flatMap(w => w.days.flatMap(d => (d.items || []).filter(x => !x.cardio).map(x => x.name))))]
+    .filter(n => !wEntry(n)).map(n => ({name: n, unit: U, pts: []}));
+  const list = [...P.weights, ...auto].map(e => { const s = series(e); return {e, s, a: s[0], b: s[s.length - 1]}; }).filter(x => x.s.length >= 2);
   if (!exSel || !list.find(x => x.e.name === exSel)) exSel = list.slice().sort((x, y) => y.b.v / y.a.v - x.b.v / x.a.v)[0]?.e.name;
   const cur = list.find(x => x.e.name === exSel);
   const pk = P.plank.map(([w, v, s]) => ({w, v, s: s || 'p'}));
@@ -552,12 +555,13 @@ function vProgress() {
   </div>
   ${cur ? `<section class="st"><h2>Рабочие веса</h2><p class="sub">Самый тяжелый рабочий подход за неделю</p>
     <h3>${esc(cur.e.name)} <span class="cap" style="font-weight:400">· ${esc(cur.e.unit)}</span></h3>
-    ${chartBlock('wchart', 'Рабочий вес: ' + cur.e.name, cur.s, 'кг')}
+    ${chartBlock('wchart', 'Рабочий вес: ' + cur.e.name, cur.s, U)}
     <div class="lg"><span><i style="background:var(--grow)"></i>по плану тренера</span>${anyE ? '<span><i style="border:2.5px solid var(--grow);width:11px;height:11px"></i>как сделал ' + esc(C.name) + '</span>' : ''}${anyA ? '<span><i style="background:var(--ink);border-radius:2px"></i>записано в приложении</span>' : ''}</div>
     ${cur.e.note ? `<p class="cap">${esc(cur.e.note)}</p>` : ''}${P.chartNote ? `<p class="cap">${esc(P.chartNote)}</p>` : ''}
     <div class="card exl" style="padding-top:4px;padding-bottom:4px">${list.map((x, i) => { const ch = Math.round((x.b.v / x.a.v - 1) * 100);
       return `<button class="${x === cur ? 'on' : ''}" data-ex="${esc(x.e.name)}" style="${i ? '' : 'border-top:0'}"><span class="n">${esc(x.e.name)}</span><span class="up ${ch > 0 ? 'pos' : ''}">${ch > 0 ? '+' : ''}${ch}%</span><span class="cap">${num(x.a.v)} → ${num(x.b.v)} ${esc(x.e.unit)}</span><span></span></button>`; }).join('')}</div>
   </section>` : ''}
+  ${!cur && pk.length < 2 ? `<section class="card st"><h3>Графики появятся после первых тренировок</h3><p class="sub">Записывай вес и повторы в подходах — здесь будет видно, как растут рабочие веса.</p></section>` : ''}
   ${pk.length > 1 ? `<section class="st"><h2>Планка</h2>${chartBlock('pchart', 'Планка, секунды', pk, 'с', `с ${pk[0].v} до ${pk[pk.length - 1].v} секунд — в ${num(Math.round(pk[pk.length - 1].v / pk[0].v * 10) / 10)} раза дольше`)}</section>` : ''}
   <section class="st"><h2>Выполнение по неделям</h2>
     <div class="card"><div class="cols">${W.map(w => { const p = Math.round(weekStat(w) * 100); return `<div class="${p === 100 ? 'full' : ''}"><em>${p}%</em><b style="height:${Math.max(p, 3)}%"></b>Н${w.n}</div>`; }).join('')}</div></div>
@@ -634,7 +638,7 @@ function report(wn, dn) {
     if (it.cardio) { L.push(`${carDone(wn, dn, i, it) ? '✅' : '⬜'} ${it.name}${it.min ? ' ' + it.min + ' мин' : ''}`); return; }
     n++; L.push('', `${n}. ${it.name}`);
     it.sets.forEach((s, k) => { const v = log.s[sid(wn, dn, i, k)] || {}, on = setDone(wn, dn, i, k, s);
-      const fact = v.kg || v.reps ? `${v.kg || '—'} кг × ${v.reps || '—'}` : (on ? 'по плану' : 'не сделан');
+      const fact = v.kg || v.reps ? `${v.kg || '—'} ${U} × ${v.reps || '—'}` : (on ? 'по плану' : 'не сделан');
       L.push(`   ${on ? '✅' : '⬜'} ${setLabel(it.sets, k)}: ${fact}${s.plan ? ` (план: ${s.plan})` : ''}`); });
     const x = log.x[cid(wn, dn, i)]; if (x) L.push(`   💬 ${x}`);
   });

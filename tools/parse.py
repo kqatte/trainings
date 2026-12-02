@@ -42,7 +42,9 @@ for idx, r in enumerate(rows):
     if A.startswith("Неделя") and not B:
         continue
     if A.startswith("Неделя"):
-        week = {"n": int(A.split()[1]), "days": []}
+        # RENUMBER: номер недели по порядку, если в таблице опечатка в подписи
+        n = len(weeks) + 1 if getattr(CFG, "RENUMBER", False) else int(A.split()[1])
+        week = {"n": n, "days": []}
         weeks.append(week)
     if B.startswith("День"):
         day = {"n": int(B.split()[1]), "title": fix(C).rstrip("!"), "items": []}
@@ -68,9 +70,12 @@ for idx, r in enumerate(rows):
                 extra.append(fix(v))
     name = fix(D)
     item = {"name": name, "note": fix(r[9])}
-    if name.startswith("Эллипс") or name.startswith("Лестница"):
+    if name.startswith("Эллипс") or name.startswith("Лестница") or name.lower().startswith("разминка"):
         item = {"name": re.sub(r"\s*\(.*\)", "", name), "cardio": True,
                 "done": bool(sets and sets[0]["done"])}
+        if name.lower().startswith("разминка"):
+            item["name"] = "Разминка"
+            if r[9].strip(): item["note"] = fix(r[9])
         m = re.search(r"\((\d+)", name)
         item["min"] = int(m.group(1)) if m else None
     else:
