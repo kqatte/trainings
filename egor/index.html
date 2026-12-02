@@ -516,7 +516,7 @@ function vDay(wn, dn, from) {
         ${it.tip ? `<p class="task" style="margin-top:6px"><b>Важно:</b> ${esc(it.tip)}</p>` : ''}
       </div><button class="ck ${exOn ? 'on' : ''}" data-ex="${i}" aria-pressed="${exOn}" aria-label="Все подходы: ${esc(it.name)}">${I.ck}</button></div>
       ${it.video ? `<div class="links"><a class="lk" href="${esc(it.video)}" target="_blank" rel="noopener">${I.play}Техника выполнения</a></div>` : ''}
-      ${hasPlan ? `<details style="margin-top:8px"><summary>${I.chev.replace('width="18" height="18"', '')}Задача от тренера</summary><p class="task" style="margin-top:2px">${esc(it.note)}</p></details>` : `<p class="task"><b>Задача:</b> ${esc(it.note)}</p>`}
+      ${hasPlan ? `<details style="margin-top:8px"><summary>${I.chev.replace('width="18" height="18"', '')}Задача от тренера</summary><p class="task" style="margin-top:2px">${esc(it.note)}</p></details>` : (it.note ? `<p class="task"><b>Задача:</b> ${esc(it.note)}</p>` : '')}
       <div class="tbl"><div class="tg th"><span>Подходы${hasPlan ? ' и план' : ''}</span><span class="f">Фактически</span><span></span></div>
       <div class="tg th2"><span></span><span>${unitOf(it)}</span><span>раз</span><span></span></div>${rows}</div>
       ${lastTime(w.n, d.n, it.name)}

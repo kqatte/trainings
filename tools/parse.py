@@ -70,14 +70,18 @@ for idx, r in enumerate(rows):
                 extra.append(fix(v))
     name = fix(D)
     item = {"name": name, "note": fix(r[9])}
-    if name.startswith("Эллипс") or name.startswith("Лестница") or name.lower().startswith("разминка"):
+    low = name.lower()
+    if name.startswith("Эллипс") or name.startswith("Лестница") or low.startswith(("разминка", "заминка", "дорожка")):
         item = {"name": re.sub(r"\s*\(.*\)", "", name), "cardio": True,
                 "done": bool(sets and sets[0]["done"])}
-        if name.lower().startswith("разминка"):
+        if low.startswith("разминка"):
             item["name"] = "Разминка"
-            if r[9].strip(): item["note"] = fix(r[9])
+        if low.startswith(("разминка", "заминка", "дорожка")) and r[9].strip():
+            mm = re.fullmatch(r"(\d+)\s*мин\w*", r[9].strip())
+            if mm: item["min"] = int(mm.group(1))
+            else: item["note"] = fix(r[9])
         m = re.search(r"\((\d+)", name)
-        item["min"] = int(m.group(1)) if m else None
+        item["min"] = int(m.group(1)) if m else item.get("min")
     else:
         # единственная отметка в колонке «разминочный» — это рабочий подход (например, кор)
         if len(sets) == 1 and sets[0]["warm"]:
