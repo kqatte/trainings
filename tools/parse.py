@@ -93,6 +93,16 @@ for idx, r in enumerate(rows):
         if rown in LINKS: item["video"] = LINKS[rown]
     day["items"].append(item)
 
+# DONE_WEEKS / DONE_DAYS: что сделано по плану, хотя в таблице не отмечено
+DW, DD = set(getattr(CFG, "DONE_WEEKS", [])), set(getattr(CFG, "DONE_DAYS", []))
+for w in weeks:
+    for d in w["days"]:
+        if w["n"] in DW or (w["n"], d["n"]) in DD:
+            for it in d.get("items", []):
+                if it.get("cardio"): it["done"] = True
+                else:
+                    for st in it["sets"]: st["done"] = True
+
 for w in weeks:
     for d in w["days"]:
         its = d.get("items", [])

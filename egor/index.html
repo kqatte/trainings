@@ -230,6 +230,8 @@ nav.tabs a.on{color:var(--acct);background:var(--fill)}
 {
 const P = window.PROGRAM, W = P.weeks, C = P.client;
 const U = C.unit || 'кг'; // единица веса снарядов: кг или lbs
+// у отдельного упражнения единица может отличаться — берем ее из плана
+const unitOf = it => { const t = (it.sets || []).map(s => s.plan || '').join(' ') + ' ' + (it.note || ''); return /\d\s*(lbs|lb|лбс)\b/i.test(t) ? 'lbs' : /\d\s*кг/.test(t) ? 'кг' : U; };
 document.title = 'Тренировки · ' + C.name;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -335,8 +337,10 @@ function whatsNew(w, d) {
   const out = [];
   exs(d).forEach(it => {
     const e = wEntry(it.name);
-    if (e) { const cur = e.pts.find(p => p[0] === w.n), prev = valAt(e, w.n - 1);
-      if (cur && prev && cur[1] > prev[1]) out.push(`<b>${esc(it.name)}</b>: ${num(cur[1])} ${U} <span style="opacity:.75">(было ${num(prev[1])})</span>`); }
+    // сравниваем план именно этой тренировки с прошлой неделей и только в одинаковых единицах
+    const u = unitOf(it), top = Math.max(0, ...it.sets.filter(s => !s.warm).map(s => parseFloat((parsePlan(s.plan).kg || '').replace(',', '.')) || 0));
+    if (e && top && e.unit.startsWith(u)) { const prev = valAt(e, w.n - 1);
+      if (prev && top > prev[1]) out.push(`<b>${esc(it.name)}</b>: ${num(top)} ${u} <span style="opacity:.75">(было ${num(prev[1])})</span>`); }
     const pm = (it.note || '').match(/планка\s*(\d+)/);
     if (pm) { const pr = P.plank.filter(x => x[0] < w.n && !DL.includes(x[0])).pop(); if (pr && +pm[1] > pr[1]) out.push(`<b>Планка</b>: ${pm[1]} с <span style="opacity:.75">(было ${pr[1]})</span>`); }
   });
@@ -350,7 +354,7 @@ function lastTime(wn, dn, name) {
   }
   const h = hist[hist.length - 1]; if (!h) return '';
   const [w, d, it, i] = h;
-  const facts = it.sets.map((s, k) => log.s[sid(w.n, d.n, i, k)]).filter(f => f && (f.kg || f.reps)).map(f => `${f.kg || '—'} ${U} × ${f.reps || '—'}`);
+  const facts = it.sets.map((s, k) => log.s[sid(w.n, d.n, i, k)]).filter(f => f && (f.kg || f.reps)).map(f => `${f.kg || '—'} ${unitOf(it)} × ${f.reps || '—'}`);
   const plans = it.sets.filter(s => s.plan && !s.warm).map(s => s.plan);
   const what = facts.length ? esc(facts.join(', ')) : plans.length ? esc(plans.join(', ')) : esc(it.note);
   return `<p class="prev"><span class="sub">В прошлый раз, неделя ${w.n}:</span> ${what}</p>`;
@@ -501,7 +505,7 @@ function vDay(wn, dn, from) {
     const rows = it.sets.map((s, k) => {
       const id = sid(w.n, d.n, i, k), v = log.s[id] || {}, on = setDone(w.n, d.n, i, k, s), pp = parsePlan(s.plan), lb = setLabel(it.sets, k);
       return `<div class="tg set ${on ? 'on' : ''}"><div><p class="lb">${lb}</p>${s.plan && s.plan !== 'разминка' ? `<p class="pl">${esc(s.plan)}</p>` : ''}</div>
-        <input inputmode="decimal" enterkeyhint="next" aria-label="${lb}: вес, ${U}" data-in="${id}" data-f="kg" value="${esc(v.kg)}" placeholder="${esc(pp.kg)}">
+        <input inputmode="decimal" enterkeyhint="next" aria-label="${lb}: вес, ${unitOf(it)}" data-in="${id}" data-f="kg" value="${esc(v.kg)}" placeholder="${esc(pp.kg)}">
         <input inputmode="numeric" enterkeyhint="next" aria-label="${lb}: повторы" data-in="${id}" data-f="reps" value="${esc(v.reps)}" placeholder="${esc(pp.reps)}">
         <button class="ck ${on ? 'on' : ''}" data-set="${i}:${k}" aria-pressed="${on}" aria-label="${lb} выполнен">${I.ck}</button></div>`;
     }).join('');
@@ -514,7 +518,7 @@ function vDay(wn, dn, from) {
       ${it.video ? `<div class="links"><a class="lk" href="${esc(it.video)}" target="_blank" rel="noopener">${I.play}Техника выполнения</a></div>` : ''}
       ${hasPlan ? `<details style="margin-top:8px"><summary>${I.chev.replace('width="18" height="18"', '')}Задача от тренера</summary><p class="task" style="margin-top:2px">${esc(it.note)}</p></details>` : `<p class="task"><b>Задача:</b> ${esc(it.note)}</p>`}
       <div class="tbl"><div class="tg th"><span>Подходы${hasPlan ? ' и план' : ''}</span><span class="f">Фактически</span><span></span></div>
-      <div class="tg th2"><span></span><span>${U}</span><span>раз</span><span></span></div>${rows}</div>
+      <div class="tg th2"><span></span><span>${unitOf(it)}</span><span>раз</span><span></span></div>${rows}</div>
       ${lastTime(w.n, d.n, it.name)}
       ${it.fact ? `<p class="quote"><span class="sub">Записано:</span> ${esc(it.fact)}</p>` : ''}
       ${it.comment ? `<p class="quote"><span class="sub">Твой комментарий:</span> ${esc(it.comment)}</p>` : ''}
@@ -638,7 +642,7 @@ function report(wn, dn) {
     if (it.cardio) { L.push(`${carDone(wn, dn, i, it) ? '✅' : '⬜'} ${it.name}${it.min ? ' ' + it.min + ' мин' : ''}`); return; }
     n++; L.push('', `${n}. ${it.name}`);
     it.sets.forEach((s, k) => { const v = log.s[sid(wn, dn, i, k)] || {}, on = setDone(wn, dn, i, k, s);
-      const fact = v.kg || v.reps ? `${v.kg || '—'} ${U} × ${v.reps || '—'}` : (on ? 'по плану' : 'не сделан');
+      const fact = v.kg || v.reps ? `${v.kg || '—'} ${unitOf(it)} × ${v.reps || '—'}` : (on ? 'по плану' : 'не сделан');
       L.push(`   ${on ? '✅' : '⬜'} ${setLabel(it.sets, k)}: ${fact}${s.plan ? ` (план: ${s.plan})` : ''}`); });
     const x = log.x[cid(wn, dn, i)]; if (x) L.push(`   💬 ${x}`);
   });
