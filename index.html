@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Тренировки · Егор</title>
+<title>Тренировки</title>
 <meta name="theme-color" content="#f3f0e2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#232b37" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -229,6 +229,7 @@ nav.tabs a.on{color:var(--acct);background:var(--fill)}
 <script>
 {
 const P = window.PROGRAM, W = P.weeks, C = P.client;
+document.title = 'Тренировки · ' + C.name;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => String(v).replace('.', ',');
@@ -313,7 +314,9 @@ function setLabel(sets, k) {
 }
 const ssLetter = n => 'ABCDEFGH'[(n - 1) % 8];
 const wEntry = name => P.weights.find(e => name.startsWith(e.name) || name === e.alias);
-const valAt = (e, wn) => { const p = e.pts.filter(x => x[0] <= wn); return p.length ? p[p.length - 1] : null; };
+const DL = P.deload || [];
+// для сравнения «что нового» пропускаем разгрузочные недели
+const valAt = (e, wn) => { const p = e.pts.filter(x => x[0] <= wn && !DL.includes(x[0])); return p.length ? p[p.length - 1] : null; };
 function loggedTop(name) {
   const res = {};
   W.forEach(w => w.days.forEach(d => (d.items || []).forEach((it, i) => {
@@ -334,7 +337,7 @@ function whatsNew(w, d) {
     if (e) { const cur = e.pts.find(p => p[0] === w.n), prev = valAt(e, w.n - 1);
       if (cur && prev && cur[1] > prev[1]) out.push(`<b>${esc(it.name)}</b>: ${num(cur[1])} кг <span style="opacity:.75">(было ${num(prev[1])})</span>`); }
     const pm = (it.note || '').match(/планка\s*(\d+)/);
-    if (pm) { const pr = P.plank.filter(x => x[0] < w.n).pop(); if (pr && +pm[1] > pr[1]) out.push(`<b>Планка</b>: ${pm[1]} с <span style="opacity:.75">(было ${pr[1]})</span>`); }
+    if (pm) { const pr = P.plank.filter(x => x[0] < w.n && !DL.includes(x[0])).pop(); if (pr && +pm[1] > pr[1]) out.push(`<b>Планка</b>: ${pm[1]} с <span style="opacity:.75">(было ${pr[1]})</span>`); }
   });
   return out.slice(0, 3);
 }
@@ -354,11 +357,19 @@ function lastTime(wn, dn, name) {
 const DAYMS = 864e5;
 const today0 = () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; };
 const fmtDate = (d, o) => d.toLocaleDateString('ru-RU', o || {day: 'numeric', month: 'long'});
+// оплата: каждый месяц в день payDay или пакетами раз в payEvery месяцев начиная с payStart
 function nextPay() {
-  const t = today0(); let d = new Date(t.getFullYear(), t.getMonth(), C.payDay);
-  if (d <= t) d = new Date(t.getFullYear(), t.getMonth() + 1, C.payDay);
+  const t = today0(); let d;
+  if (C.payStart) {
+    const s = new Date(C.payStart + 'T00:00:00'), k = C.payEvery || 1; let i = 0;
+    do { i++; d = new Date(s.getFullYear(), s.getMonth() + k * i, s.getDate()); } while (d <= t);
+  } else {
+    d = new Date(t.getFullYear(), t.getMonth(), C.payDay);
+    if (d <= t) d = new Date(t.getFullYear(), t.getMonth() + 1, C.payDay);
+  }
   return {d, days: Math.round((d - t) / DAYMS)};
 }
+const payRule = () => C.payStart ? `раз в ${C.payEvery || 1} ${plural(C.payEvery || 1, 'месяц', 'месяца', 'месяцев')}` : `каждое ${C.payDay}-е число`;
 function weighState() {
   const L = [...log.wt].sort((a, b) => a.d.localeCompare(b.d)), last = L[L.length - 1];
   if (!last) return {due: true, first: true, L};
@@ -374,7 +385,9 @@ function drawChart(el) {
   const Wd = el.clientWidth, H = el.clientHeight, pl = 36, pr = 14, pt = 22, pb = 26;
   const vs = c.pts.map(p => p.v), lo0 = Math.min(...vs), hi0 = Math.max(...vs), span = Math.max(hi0 - lo0, hi0 * .1, 1);
   const lo = Math.max(0, lo0 - span * .25), hi = hi0 + span * .2;
-  const X = i => pl + (c.pts.length === 1 ? (Wd - pl - pr) / 2 : i * (Wd - pl - pr) / (c.pts.length - 1));
+  // по оси X — номер недели, чтобы пропущенные недели давали честный промежуток
+  const byW = c.pts.every(p => typeof p.w === 'number'), w0 = c.pts[0].w, w1 = c.pts[c.pts.length - 1].w;
+  const X = i => pl + (c.pts.length === 1 ? (Wd - pl - pr) / 2 : (byW && w1 > w0 ? (c.pts[i].w - w0) / (w1 - w0) : i / (c.pts.length - 1)) * (Wd - pl - pr));
   const Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
   let g = '';
   for (let k = 0; k < 4; k++) { const v = lo + (hi - lo) * k / 3, y = Y(v);
@@ -529,7 +542,7 @@ function vProgress() {
   const list = P.weights.map(e => { const s = series(e); return {e, s, a: s[0], b: s[s.length - 1]}; }).filter(x => x.s.length >= 2);
   if (!exSel || !list.find(x => x.e.name === exSel)) exSel = list.slice().sort((x, y) => y.b.v / y.a.v - x.b.v / x.a.v)[0]?.e.name;
   const cur = list.find(x => x.e.name === exSel);
-  const pk = P.plank.map(([w, v]) => ({w, v, s: 'p'}));
+  const pk = P.plank.map(([w, v, s]) => ({w, v, s: s || 'p'}));
   const anyE = cur && cur.s.some(p => p.s === 'e'), anyA = cur && cur.s.some(p => p.s === 'a');
   return `<div class="sl fade"><h1 style="margin-top:8px">Прогресс</h1>
   <div class="stats">
@@ -540,8 +553,8 @@ function vProgress() {
   ${cur ? `<section class="st"><h2>Рабочие веса</h2><p class="sub">Самый тяжелый рабочий подход за неделю</p>
     <h3>${esc(cur.e.name)} <span class="cap" style="font-weight:400">· ${esc(cur.e.unit)}</span></h3>
     ${chartBlock('wchart', 'Рабочий вес: ' + cur.e.name, cur.s, 'кг')}
-    <div class="lg"><span><i style="background:var(--grow)"></i>по плану тренера</span>${anyE ? '<span><i style="border:2.5px solid var(--grow);width:11px;height:11px"></i>как сделал Егор</span>' : ''}${anyA ? '<span><i style="background:var(--ink);border-radius:2px"></i>записано в приложении</span>' : ''}</div>
-    ${cur.e.note ? `<p class="cap">${esc(cur.e.note)}</p>` : ''}
+    <div class="lg"><span><i style="background:var(--grow)"></i>по плану тренера</span>${anyE ? '<span><i style="border:2.5px solid var(--grow);width:11px;height:11px"></i>как сделал ' + esc(C.name) + '</span>' : ''}${anyA ? '<span><i style="background:var(--ink);border-radius:2px"></i>записано в приложении</span>' : ''}</div>
+    ${cur.e.note ? `<p class="cap">${esc(cur.e.note)}</p>` : ''}${P.chartNote ? `<p class="cap">${esc(P.chartNote)}</p>` : ''}
     <div class="card exl" style="padding-top:4px;padding-bottom:4px">${list.map((x, i) => { const ch = Math.round((x.b.v / x.a.v - 1) * 100);
       return `<button class="${x === cur ? 'on' : ''}" data-ex="${esc(x.e.name)}" style="${i ? '' : 'border-top:0'}"><span class="n">${esc(x.e.name)}</span><span class="up ${ch > 0 ? 'pos' : ''}">${ch > 0 ? '+' : ''}${ch}%</span><span class="cap">${num(x.a.v)} → ${num(x.b.v)} ${esc(x.e.unit)}</span><span></span></button>`; }).join('')}</div>
   </section>` : ''}
@@ -579,7 +592,7 @@ function vProfile() {
     </div>
   </section>
   <section class="st"><h2>Оплата</h2>
-    <div class="card remind" style="display:flex"><span class="ic">${I.card}</span><span style="flex:1"><b style="font-weight:600">Следующая оплата — ${esc(fmtDate(pay.d))}</b><br><span class="sub">${pay.days === 0 ? 'сегодня' : `через ${pay.days} ${plural(pay.days, 'день', 'дня', 'дней')}`} · каждое ${C.payDay}-е число</span></span></div>
+    <div class="card remind" style="display:flex"><span class="ic">${I.card}</span><span style="flex:1"><b style="font-weight:600">Следующая оплата — ${esc(fmtDate(pay.d))}</b><br><span class="sub">${pay.days === 0 ? 'сегодня' : `через ${pay.days} ${plural(pay.days, 'день', 'дня', 'дней')}`} · ${payRule()}</span></span></div>
   </section>
   <section class="st"><h2>Оформление</h2>
     <div class="seg" role="group" aria-label="Тема">${[['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Темная']].map(([k, t]) => `<button data-theme-set="${k}" class="${theme === k ? 'on' : ''}" aria-pressed="${theme === k}">${t}</button>`).join('')}</div>
