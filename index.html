@@ -69,8 +69,8 @@ a.card,button.card{display:block;width:100%;text-align:left;border:0;color:inher
 .hero{background:var(--acc);color:var(--on-acc);border-radius:24px;padding:20px}
 .hero .big{font-size:2.25rem}
 .hero ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:n;font-size:.9375rem}
-.hero li{counter-increment:n;padding:7px 0;border-top:1px solid rgba(243,240,226,.2);display:flex;gap:10px}
-.hero li::before{content:counter(n);width:1.2em;opacity:.7;font-variant-numeric:tabular-nums}
+.hero ol li{counter-increment:n;padding:7px 0;border-top:1px solid rgba(243,240,226,.2);display:flex;gap:10px}
+.hero ol li::before{content:counter(n);width:1.2em;opacity:.7;font-variant-numeric:tabular-nums}
 .hero .new{background:rgba(243,240,226,.14);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:.875rem}
 .hero .new b{font-weight:600}
 .hero .btn{background:var(--cream);color:var(--brick);margin-top:16px;font-size:1.1875rem;min-height:54px}
@@ -325,9 +325,9 @@ function whatsNew(w, d) {
   exs(d).forEach(it => {
     const e = wEntry(it.name);
     if (e) { const cur = e.pts.find(p => p[0] === w.n), prev = valAt(e, w.n - 1);
-      if (cur && prev && cur[1] > prev[1]) out.push(`<b>${esc(it.name)}</b>: ${num(prev[1])} → ${num(cur[1])} кг`); }
+      if (cur && prev && cur[1] > prev[1]) out.push(`<b>${esc(it.name)}</b>: ${num(cur[1])} кг <span style="opacity:.75">(было ${num(prev[1])})</span>`); }
     const pm = (it.note || '').match(/планка\s*(\d+)/);
-    if (pm) { const pr = P.plank.filter(x => x[0] < w.n).pop(); if (pr && +pm[1] > pr[1]) out.push(`<b>Планка</b>: ${pr[1]} → ${pm[1]} с`); }
+    if (pm) { const pr = P.plank.filter(x => x[0] < w.n).pop(); if (pr && +pm[1] > pr[1]) out.push(`<b>Планка</b>: ${pm[1]} с <span style="opacity:.75">(было ${pr[1]})</span>`); }
   });
   return out.slice(0, 3);
 }
@@ -419,7 +419,7 @@ function vToday() {
       <p style="margin-top:6px;opacity:.85">Неделя ${w.n} · день ${d.n} · ${items.length} ${plural(items.length, 'упражнение', 'упражнения', 'упражнений')} ·&nbsp;≈&nbsp;${minutes(d)}&nbsp;мин</p>
       ${st.done ? `<div class="bar"><b style="width:${pctTxt(st.pct)}"></b></div><p style="margin-top:6px;font-size:.875rem">Выполнено ${pctTxt(st.pct)}</p>` : ''}
       <ol>${items.map(x => `<li>${esc(x.name)}</li>`).join('')}</ol>
-      ${news.length ? `<div class="new"><p style="opacity:.85;margin-bottom:4px">Что нового по сравнению с прошлой неделей</p>${news.map(n => `<p>↑ ${n}</p>`).join('')}</div>` : ''}
+      ${news.length ? `<div class="new"><p style="opacity:.85;margin-bottom:4px">Что нового по сравнению с прошлой неделей</p><ul style="margin:0;padding-left:1.1em">${news.map(n => `<li style="display:list-item;border:0;padding:2px 0">${n}</li>`).join('')}</ul></div>` : ''}
       <a class="btn w" href="#t-w${w.n}-d${d.n}">${st.done ? 'Продолжить' : 'Начать'}</a>
     </div>
   </section>
