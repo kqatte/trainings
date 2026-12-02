@@ -32,6 +32,7 @@
 --fh:LACK,Jost,system-ui,sans-serif;--fb:"Tilda Sans",Manrope,system-ui,-apple-system,sans-serif;--fs:"Rozoviy Chulock","Marck Script",cursive;
 --tabh:62px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-app-theme=light]{color-scheme:light!important}:root[data-app-theme=dark]{color-scheme:dark!important}
 html{font-size:106.25%;-webkit-text-size-adjust:100%}
 @supports (font:-apple-system-body){html{font:-apple-system-body}}
 *{box-sizing:border-box;min-width:0}
@@ -64,7 +65,7 @@ a.card,button.card{display:block;width:100%;text-align:left;border:0;color:inher
 .tag.acc{background:var(--acc);color:var(--on-acc)}
 /* сегодня */
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
-.hname{font-size:3.25rem;margin-top:2px}
+.hname{font-size:2.375rem;margin-top:4px}
 .hero{background:var(--acc);color:var(--on-acc);border-radius:24px;padding:20px}
 .hero .big{font-size:2.25rem}
 .hero ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:n;font-size:.9375rem}
@@ -72,7 +73,7 @@ a.card,button.card{display:block;width:100%;text-align:left;border:0;color:inher
 .hero li::before{content:counter(n);width:1.2em;opacity:.7;font-variant-numeric:tabular-nums}
 .hero .new{background:rgba(243,240,226,.14);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:.875rem}
 .hero .new b{font-weight:600}
-.hero .btn{background:var(--cream);color:var(--brick);margin-top:16px}
+.hero .btn{background:var(--cream);color:var(--brick);margin-top:16px;font-size:1.1875rem;min-height:54px}
 .hero .bar{background:rgba(243,240,226,.25);margin-top:12px}.hero .bar b{background:var(--cream)}
 .wk{display:flex;justify-content:space-between;margin-top:12px}
 .wk a{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;text-decoration:none;color:var(--mute);font-size:.75rem;font-weight:600}
@@ -196,7 +197,7 @@ nav.tabs a.on{color:var(--acct);background:var(--fill)}
 .fade{animation:in .25s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}.sheet .pnl,.toast,.nav,.nav .t{transition:none}}
-@media (max-width:360px){.tg{grid-template-columns:minmax(0,1fr) 58px 48px 44px;column-gap:8px}.hname{font-size:2.75rem}}
+@media (max-width:360px){.tg{grid-template-columns:minmax(0,1fr) 58px 48px 44px;column-gap:8px}.hname{font-size:2rem}}
 </style>
 </head>
 <body>
@@ -247,14 +248,18 @@ const I = {
 
 /* ---------- тема ---------- */
 const sysDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
-const isDark = () => theme === 'dark' || (theme === 'auto' && sysDark());
+// data-theme может выставлять оболочка (например, просмотр в Claude), поэтому выбор человека храним в своем атрибуте
+const hostTheme = () => document.documentElement.getAttribute('data-theme');
+const isDark = () => theme === 'dark' || (theme === 'auto' && (hostTheme() ? hostTheme() === 'dark' : sysDark()));
 function applyTheme() {
   const r = document.documentElement;
-  theme === 'auto' ? r.removeAttribute('data-theme') : r.setAttribute('data-theme', theme);
+  if (theme === 'auto') { r.removeAttribute('data-app-theme'); r.style.removeProperty('color-scheme'); }
+  else { r.setAttribute('data-app-theme', theme); r.style.setProperty('color-scheme', theme, 'important'); }
   document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', isDark() ? '#232b37' : '#f3f0e2'));
 }
 function setTheme(t) { theme = t; try { localStorage.setItem(TKEY, t); } catch (e) {} applyTheme(); rerender(); }
 applyTheme();
+new MutationObserver(() => { if (theme === 'auto') { const b = document.querySelector('[data-theme-toggle]'); if (b) b.innerHTML = isDark() ? I.sun : I.moon; } }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); if (theme === 'auto') rerender(); });
 
 /* ---------- данные ---------- */
@@ -402,7 +407,7 @@ function vToday() {
   <div class="st">
     <div class="top"><span class="sub">${esc(fmtDate(new Date(), {weekday: 'long', day: 'numeric', month: 'long'}))}</span>
       <div style="display:flex;gap:8px"><button class="ib" data-theme-toggle aria-label="${isDark() ? 'Светлая тема' : 'Темная тема'}">${isDark() ? I.sun : I.moon}</button><a class="av" href="#profile" aria-label="Профиль">${avatar()}</a></div></div>
-    <div><p style="font-size:1.25rem;color:var(--mute)">Привет,</p><p class="hname">${esc(C.name)}</p></div>
+    <div><h1 class="hname">Привет, ${esc(C.name)}!</h1></div>
     <p><b style="font-weight:600">Неделя ${w.n} из ${W.length}</b> <span class="sub">· программа выполнена на ${pctTxt(progPct)}</span></p>
   </div>
   ${doneToday ? (() => { const [x, y] = doneToday; return `<section class="st"><h2>Сегодня сделано</h2>
