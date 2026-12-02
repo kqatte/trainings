@@ -28,7 +28,7 @@
 --cream:#f3f0e2;--brick:#983029;--navy:#232b37;
 --bg:light-dark(#f3f0e2,#232b37);--ink:light-dark(#232b37,#f3f0e2);--mute:light-dark(#545f6c,#a9b3ba);
 --card:light-dark(#fbf9f2,#2c3542);--fill:light-dark(#ebe7d6,#36404d);--line:light-dark(#dcd7c3,#3c4756);
---acc:#983029;--on-acc:#f3f0e2;--acct:light-dark(#983029,#e9958f);
+--acc:#983029;--on-acc:#f3f0e2;--acct:light-dark(#983029,#e9958f);--grow:light-dark(#2e6aa6,#e9958f);
 --fh:LACK,Jost,system-ui,sans-serif;--fb:"Tilda Sans",Manrope,system-ui,-apple-system,sans-serif;--fs:"Rozoviy Chulock","Marck Script",cursive;
 --tabh:62px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -158,10 +158,10 @@ textarea{width:100%;min-height:72px;border-radius:12px;border:1.5px solid var(--
 .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .exl{display:grid;gap:0}
 .exl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;border:0;background:none;padding:12px 0;border-top:1px solid var(--line);min-height:56px;color:var(--ink)}
-.exl button.on .n{color:var(--acct)}
+.exl button.on .n{color:var(--grow)}
 .exl .n{font-weight:600;font-size:.9375rem}
 .up{font-weight:700;font-size:.8125rem;padding:3px 8px;border-radius:8px;background:var(--fill);white-space:nowrap}
-.up.pos{color:var(--acct)}
+.up.pos{color:var(--grow)}
 .cols{display:flex;align-items:flex-end;gap:6px;height:130px;margin-top:12px}
 .cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:.6875rem;color:var(--mute);font-weight:600}
 .cols b{width:100%;border-radius:6px 6px 2px 2px;background:var(--line)}
@@ -382,12 +382,12 @@ function drawChart(el) {
   c.pts.forEach((p, i) => { if (i % step === 0 || i === c.pts.length - 1) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(p.lab || 'Н' + p.w)}</text>`; });
   const d = c.pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
   const area = `${d}L${X(c.pts.length - 1)},${H - pb}L${X(0)},${H - pb}Z`;
-  g += `<path d="${area}" fill="var(--acct)" opacity=".1"/><path d="${d}" fill="none" stroke="var(--acct)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g += `<path d="${area}" fill="var(--grow)" opacity=".1"/><path d="${d}" fill="none" stroke="var(--grow)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   c.pts.forEach((p, i) => {
     const x = X(i), y = Y(p.v);
-    g += p.s === 'e' ? `<circle cx="${x}" cy="${y}" r="5.5" fill="var(--card)" stroke="var(--acct)" stroke-width="2.5"/>`
+    g += p.s === 'e' ? `<circle cx="${x}" cy="${y}" r="5.5" fill="var(--card)" stroke="var(--grow)" stroke-width="2.5"/>`
        : p.s === 'a' ? `<rect x="${x - 5}" y="${y - 5}" width="10" height="10" rx="2" fill="var(--ink)"/>`
-       : `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--acct)"/>`;
+       : `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--grow)"/>`;
   });
   const li = c.pts.length - 1;
   g += `<text x="${Math.min(X(li), Wd - pr)}" y="${Y(c.pts[li].v) - 10}" text-anchor="end" font-size="12" font-weight="700" fill="var(--ink)">${num(c.pts[li].v)}</text>`;
@@ -515,7 +515,7 @@ function vDay(wn, dn, from) {
 function chartBlock(id, label, pts, unit, headline) {
   charts.set(id, {pts, label});
   const a = pts[0], b = pts[pts.length - 1], diff = Math.round((b.v - a.v) * 100) / 100;
-  return `<div class="card"><div class="row" style="align-items:flex-end"><div><p class="big" style="font-size:2rem;color:${diff > 0 ? 'var(--acct)' : 'var(--ink)'}">${diff > 0 ? '+' : ''}${num(diff)} ${unit}</p>
+  return `<div class="card"><div class="row" style="align-items:flex-end"><div><p class="big" style="font-size:2rem;color:${diff > 0 ? 'var(--grow)' : 'var(--ink)'}">${diff > 0 ? '+' : ''}${num(diff)} ${unit}</p>
     <p class="sub">${headline || `с ${num(a.v)} до ${num(b.v)} ${unit} за ${b.w - a.w} ${plural(b.w - a.w, 'неделю', 'недели', 'недель')}`}</p></div></div>
     <div class="lc" id="${id}"></div></div>`;
 }
@@ -536,7 +536,7 @@ function vProgress() {
   ${cur ? `<section class="st"><h2>Рабочие веса</h2><p class="sub">Самый тяжелый рабочий подход за неделю</p>
     <h3>${esc(cur.e.name)} <span class="cap" style="font-weight:400">· ${esc(cur.e.unit)}</span></h3>
     ${chartBlock('wchart', 'Рабочий вес: ' + cur.e.name, cur.s, 'кг')}
-    <div class="lg"><span><i style="background:var(--acct)"></i>по плану тренера</span>${anyE ? '<span><i style="border:2.5px solid var(--acct);width:11px;height:11px"></i>как сделал Егор</span>' : ''}${anyA ? '<span><i style="background:var(--ink);border-radius:2px"></i>записано в приложении</span>' : ''}</div>
+    <div class="lg"><span><i style="background:var(--grow)"></i>по плану тренера</span>${anyE ? '<span><i style="border:2.5px solid var(--grow);width:11px;height:11px"></i>как сделал Егор</span>' : ''}${anyA ? '<span><i style="background:var(--ink);border-radius:2px"></i>записано в приложении</span>' : ''}</div>
     ${cur.e.note ? `<p class="cap">${esc(cur.e.note)}</p>` : ''}
     <div class="card exl" style="padding-top:4px;padding-bottom:4px">${list.map((x, i) => { const ch = Math.round((x.b.v / x.a.v - 1) * 100);
       return `<button class="${x === cur ? 'on' : ''}" data-ex="${esc(x.e.name)}" style="${i ? '' : 'border-top:0'}"><span class="n">${esc(x.e.name)}</span><span class="up ${ch > 0 ? 'pos' : ''}">${ch > 0 ? '+' : ''}${ch}%</span><span class="cap">${num(x.a.v)} → ${num(x.b.v)} ${esc(x.e.unit)}</span><span></span></button>`; }).join('')}</div>
