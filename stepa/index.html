@@ -397,12 +397,13 @@ function drawChart(el) {
   const lo = Math.max(0, lo0 - span * .25), hi = hi0 + span * .2;
   // по оси X — номер недели, чтобы пропущенные недели давали честный промежуток
   const byW = c.pts.every(p => typeof p.w === 'number'), w0 = c.pts[0].w, w1 = c.pts[c.pts.length - 1].w;
-  const X = i => pl + (c.pts.length === 1 ? (Wd - pl - pr) / 2 : (byW && w1 > w0 ? (c.pts[i].w - w0) / (w1 - w0) : i / (c.pts.length - 1)) * (Wd - pl - pr));
+  const byT = c.pts.every(p => typeof p.t === 'number'), t0 = c.pts[0].t, t1 = c.pts[c.pts.length - 1].t;
+  const X = i => pl + (c.pts.length === 1 ? (Wd - pl - pr) / 2 : (byT && t1 > t0 ? (c.pts[i].t - t0) / (t1 - t0) : byW && w1 > w0 ? (c.pts[i].w - w0) / (w1 - w0) : i / (c.pts.length - 1)) * (Wd - pl - pr));
   const Y = v => pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb);
   let g = '';
   for (let k = 0; k < 4; k++) { const v = lo + (hi - lo) * k / 3, y = Y(v);
     g += `<line x1="${pl}" x2="${Wd - pr}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pl - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${num(Math.round(v * 2) / 2)}</text>`; }
-  const step = Wd < 360 && c.pts.length > 7 ? 2 : 1;
+  const step = byT ? Math.max(1, Math.ceil(c.pts.length * 44 / (Wd - pl - pr))) : Wd < 360 && c.pts.length > 7 ? 2 : 1;
   c.pts.forEach((p, i) => { if (i % step === 0 || i === c.pts.length - 1) g += `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(p.lab || 'Н' + p.w)}</text>`; });
   const d = c.pts.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join('');
   const area = `${d}L${X(c.pts.length - 1)},${H - pb}L${X(0)},${H - pb}Z`;
@@ -471,12 +472,12 @@ function vToday() {
   </div>`;
 }
 
-function weekOrder() {
-  const cur = nextDay()[0];
-  return [cur, ...W.filter(x => x.n < cur.n).reverse(), ...W.filter(x => x.n > cur.n)];
-}
+// недели по порядку: 1, 2, 3…
+const weekOrder = () => W;
+// текущая неделя — самая новая в программе: тренер добавляет неделю, когда она начинается
+const curWeek = () => W[W.length - 1];
 function vProgram() {
-  const cur = nextDay()[0], w = week || cur;
+  const cur = curWeek(), w = week || cur;
   return `<div class="st fade"><h1 style="margin:8px 0 10px">Программа</h1>
   <div class="strip wstrip" id="wstrip" role="tablist" aria-label="Недели">${weekOrder().map(x => `<button class="chip ${x === w ? 'on' : ''} ${x === cur ? 'now' : ''}" data-week="${x.n}" role="tab" aria-selected="${x === w}"><b>Неделя ${x.n}</b><small>${x === cur ? 'сейчас · ' : ''}${pctTxt(weekStat(x))}</small></button>`).join('')}</div>
   <div id="wdays" class="st">${daysHtml(w)}</div>
@@ -546,6 +547,15 @@ function chartBlock(id, label, pts, unit, headline) {
     <p class="sub">${headline || `с ${num(a.v)} до ${num(b.v)} ${unit} за ${b.w - a.w} ${plural(b.w - a.w, 'неделю', 'недели', 'недель')}`}</p></div></div>
     <div class="lc" id="${id}"></div></div>`;
 }
+function bodyW() {
+  const L = weighState().L; if (!L.length) return '';
+  const a = L[0], b = L[L.length - 1], diff = Math.round((b.kg - a.kg) * 10) / 10;
+  if (L.length > 1) charts.set('bwchart', {pts: L.map(e => { const t = new Date(e.d); return {v: e.kg, s: 'p', t: t.getTime(), lab: t.getDate() + '.' + String(t.getMonth() + 1).padStart(2, '0')}; }), label: 'Вес тела по датам'});
+  return `<section class="st"><h2>Вес тела</h2>
+    <div class="card"><p class="big" style="font-size:2rem">${num(b.kg)} кг</p>
+      <p class="sub">${L.length > 1 ? `${diff > 0 ? '+' : ''}${num(diff)} кг с ${esc(fmtDate(new Date(a.d)))} · ${L.length} ${plural(L.length, 'запись', 'записи', 'записей')}` : `${esc(fmtDate(new Date(b.d)))} · после следующего взвешивания здесь появится график`}</p>
+      ${L.length > 1 ? `<div class="lc" id="bwchart"></div>` : ''}</div></section>`;
+}
 function vProgress() {
   const gd = gymDays(), doneDays = gd.filter(([w, d]) => dayStat(w, d).pct === 1).length;
   const sets = gd.reduce((a, [w, d]) => a + dayStat(w, d).done, 0);
@@ -562,6 +572,7 @@ function vProgress() {
     <div class="card"><p class="big">${sets}</p><p class="cap">${plural(sets, 'подход', 'подхода', 'подходов')} и кардио</p></div>
     <div class="card"><p class="big">${W.filter(w => weekStat(w) === 1).length}</p><p class="cap">недель закрыто</p></div>
   </div>
+  ${bodyW()}
   ${cur ? `<section class="st"><h2>Рабочие веса</h2><p class="sub">Самый тяжелый рабочий подход за неделю</p>
     <h3>${esc(cur.e.name)} <span class="cap" style="font-weight:400">· ${esc(cur.e.unit)}</span></h3>
     ${chartBlock('wchart', 'Рабочий вес: ' + cur.e.name, cur.s, U)}
