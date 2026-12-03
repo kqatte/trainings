@@ -88,12 +88,6 @@ a.card,button.card{display:block;width:100%;text-align:left;border:0;color:inher
 .remind,.card.remind{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
 .remind .ic{width:40px;height:40px;border-radius:12px;background:var(--fill);display:grid;place-items:center;flex:none;color:var(--acct)}
 .remind .ic svg{width:22px;height:22px}
-.must{background:var(--card);border-radius:20px;padding:16px;box-shadow:inset 0 0 0 2px var(--acct)}
-.must .tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acct)}
-.saved{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.saved .ck{width:36px;height:36px}
-.btn.big{min-height:58px;font-size:1.0625rem}
-.btn.lnk{background:none;color:var(--acct);min-height:44px;font-weight:500}
 .chev{color:var(--mute);flex:none}
 /* программа */
 .strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 2px;margin:0 -16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}
@@ -251,17 +245,6 @@ try { log = Object.assign(log, JSON.parse(localStorage.getItem(KEY)) || {}); } c
 const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {} };
 const save = () => { saveLocal(); schedulePush(); };
 log.end = log.end || {}; log.rep = log.rep || {};
-// при первом запуске этой версии старые тренировки считаем отчитанными, чтобы не просить отчеты задним числом
-function repInit() { if (log.repInit) return; Object.keys(log.fin || {}).concat(Object.keys(log.end || {})).forEach(k => { log.rep[k] = Date.now(); }); log.repInit = 1; saveLocal(); }
-repInit();
-// тренировка закрыта: отмечена на 100% или нажата «Завершить»
-const closedAt = k => Math.max(log.fin[k] || 0, log.end[k] || 0);
-// последняя закрытая за неделю тренировка, по которой отчет тренеру еще не ушел
-function pendingReport() {
-  const lim = Date.now() - 7 * 864e5; let best = null, bt = 0;
-  gymDays().forEach(([x, y]) => { const k = did(x.n, y.n), t = closedAt(k); if (t > lim && t > bt && !(log.rep[k] >= t)) { best = [x, y]; bt = t; } });
-  return best;
-}
 let photo = ''; try { photo = localStorage.getItem(PKEY) || ''; } catch (e) {}
 let theme = 'auto'; try { theme = localStorage.getItem(TKEY) || 'auto'; } catch (e) {}
 let week = null, exSel = null;
@@ -317,8 +300,7 @@ function nextDay() {
   all.forEach(([w, d], i) => { if (dayStat(w, d).done) last = i; });
   if (last < 0) return all[0];
   const [w, d] = all[last];
-  const closed = dayStat(w, d).pct === 1 || log.end[did(w.n, d.n)];
-  return !closed || last === all.length - 1 ? all[last] : all[last + 1];
+  return dayStat(w, d).pct < 1 || last === all.length - 1 ? all[last] : all[last + 1];
 }
 const dayName = d => d.kind === 'rest' ? 'Отдых' : d.kind === 'run' ? 'Бег' : d.title;
 const exs = d => d.items.filter(x => !x.cardio);
@@ -443,8 +425,7 @@ function vToday() {
   const [w, d] = nextDay(), st = dayStat(w, d), tot = W.reduce((a, x) => a + x.days.length, 0);
   const progPct = (() => { let a = 0, b = 0; W.forEach(x => x.days.forEach(y => { const s = dayStat(x, y); a += s.done; b += s.total; })); return b ? a / b : 0; })();
   const t0 = today0().getTime();
-  const doneToday = gymDays().find(([x, y]) => closedAt(did(x.n, y.n)) >= t0 && !(x === w && y === d));
-  const pend = pendingReport();
+  const doneToday = gymDays().find(([x, y]) => log.fin[did(x.n, y.n)] >= t0 && !(x === w && y === d));
   const ws = weighState(), pay = nextPay();
   const news = st.done ? [] : whatsNew(w, d);
   const items = exs(d);
@@ -459,13 +440,9 @@ function vToday() {
     <div><h1 class="hname">Привет, ${esc(C.name)}!</h1></div>
     <p><b style="font-weight:600">Неделя ${w.n} из ${W.length}</b> <span class="sub">· программа выполнена на ${pctTxt(progPct)}</span></p>
   </div>
-  ${pend ? (() => { const [x, y] = pend; return `<section class="must"><p class="tag">Обязательный шаг</p>
-    <h3 style="margin-top:6px;font-size:1.25rem">Отправь отчет тренеру</h3>
-    <p class="sub" style="margin-top:4px">${esc(dayName(y))} · неделя ${x.n}, день ${y.n}. По отчету тренер подбирает веса и план на следующие тренировки</p>
-    <button class="btn w acc big" style="margin-top:14px" data-report="${x.n}:${y.n}">Отправить отчет тренеру</button></section>`; })()
-  : doneToday ? (() => { const [x, y] = doneToday; return `<section class="st"><h2>Сегодня сделано</h2>
-    <div class="card"><div class="row"><div><h3>${esc(dayName(y))}</h3><p class="sub">Неделя ${x.n} · день ${y.n} · отчет отправлен</p></div><span class="ck on">${I.ck}</span></div>
-    <button class="btn w lnk" style="margin-top:6px" data-report="${x.n}:${y.n}">Отправить отчет еще раз</button></div></section>`; })() : ''}
+  ${doneToday ? (() => { const [x, y] = doneToday; return `<section class="st"><h2>Сегодня сделано</h2>
+    <div class="card"><div class="row"><div><h3>${esc(dayName(y))}</h3><p class="sub">Неделя ${x.n} · день ${y.n} · 100%</p></div><span class="ck on">${I.ck}</span></div>
+    <button class="btn w acc" style="margin-top:14px" data-report="${x.n}:${y.n}">Отправить отчет тренеру</button></div></section>`; })() : ''}
   <section class="st"><h2>${head}</h2>
     <div class="hero">
       <p class="big">${esc(dayName(d))}</p>
@@ -681,17 +658,11 @@ function report(wn, dn) {
   return L.join('\n');
 }
 let lastReport = '', repDay = '';
-function openReport(wn, dn, fresh) {
+function openReport(wn, dn) {
   lastReport = report(wn, dn); repDay = did(wn, dn);
-  const sent = log.rep[repDay] >= closedAt(repDay) && closedAt(repDay) > 0;
   openSheet('Отчет тренеру', `<div class="st">
-    ${fresh ? `<div class="saved"><span class="ck on">${I.ck}</span><div><b style="font-weight:600">Тренировка сохранена</b><p class="sub">Неделя ${wn}, день ${dn}</p></div></div>` : ''}
-    <div class="must"><p class="tag">${sent ? 'Отчет уже отправлен' : 'Обязательный шаг'}</p>
-      <h3 style="margin-top:6px;font-size:1.25rem">${sent ? 'Можно отправить еще раз' : 'Отправь отчет тренеру'}</h3>
-      <p class="sub" style="margin-top:4px">Отчет уже собран: подходы, веса и твои комментарии. Нажми кнопку, выбери чат с тренером и отправь</p>
-      <a class="btn w acc big" style="margin-top:14px" data-sent target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(lastReport)}">Отправить отчет в Telegram</a>
-      <button class="btn w sec" style="margin-top:10px" data-copy>Скопировать отчет</button></div></div>
-    <p class="cap" style="margin:18px 0 8px">Что уйдет тренеру</p>
+    <a class="btn w acc" data-sent target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(lastReport)}">Отправить в Telegram</a>
+    <button class="btn w sec" data-copy>Скопировать</button></div>
     <pre>${esc(lastReport)}</pre>`);
 }
 function openInstall() {
@@ -782,14 +753,14 @@ document.addEventListener('click', e => {
   if (t.dataset.ex) { exSel = t.dataset.ex; if (location.hash === '#progress') { rerender(); } return; }
   if (t.dataset.car) { const i = +t.dataset.car, d = getD(getW(m[0]), m[1]); log.c[cid(m[0], m[1], i)] = !carDone(m[0], m[1], i, d.items[i]); markFin(...m); save(); rerender(); return; }
   if (t.dataset.feel) { const k = did(...m); log.f[k] = log.f[k] || {}; log.f[k].feel = log.f[k].feel === t.dataset.feel ? '' : t.dataset.feel; save(); rerender(); return; }
-  if (t.dataset.finish) { const [a, b] = t.dataset.finish.split(':').map(Number), k = did(a, b);
-    log.end[k] = Date.now(); saveLocal(); if (canSync()) pushNow(); rerender(); openReport(a, b, true); return; }
-  if (t.hasAttribute('data-sent')) { if (repDay) { log.rep[repDay] = Date.now(); save(); setTimeout(rerender, 400); } return; }
+  if (t.dataset.finish) { const [a, b] = t.dataset.finish.split(':').map(Number);
+    log.end[did(a, b)] = Date.now(); saveLocal(); if (canSync()) pushNow(); openReport(a, b); return; }
+  if (t.hasAttribute('data-sent')) { if (repDay) { log.rep[repDay] = Date.now(); save(); } return; }
   if (t.dataset.report) { const [a, b] = t.dataset.report.split(':').map(Number); openReport(a, b); return; }
   if (t.hasAttribute('data-install')) { openInstall(); return; }
   if (t.hasAttribute('data-copy')) {
-    if (repDay) { log.rep[repDay] = Date.now(); save(); setTimeout(rerender, 400); }
-    (navigator.clipboard ? navigator.clipboard.writeText(lastReport) : Promise.reject()).then(() => toast('Отчет скопирован — отправь его тренеру')).catch(() => {
+    if (repDay) { log.rep[repDay] = Date.now(); save(); }
+    (navigator.clipboard ? navigator.clipboard.writeText(lastReport) : Promise.reject()).then(() => toast('Отчет скопирован')).catch(() => {
       const ta = document.createElement('textarea'); ta.value = lastReport; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); toast('Отчет скопирован'); } catch (er) { toast('Не получилось скопировать'); } ta.remove(); });
     return;
@@ -852,7 +823,7 @@ function diaryRows() {
         rows.push([w.n, d.n, dayName(d), it.name, setLabel(it.sets, k), s.plan || '', v.kg ? v.kg + ' ' + unitOf(it) : '', v.reps || '', setDone(w.n, d.n, i, k, s) ? '✓' : '', k === 0 ? (log.x[cid(w.n, d.n, i)] || '') : '']); });
     });
     if (f && (f.feel || f.note)) rows.push([w.n, d.n, dayName(d), 'Как прошла тренировка', '', '', '', '', '', [f.feel, f.note].filter(Boolean).join('. ')]);
-    const ct = closedAt(dk); if (ct) rows.push([w.n, d.n, dayName(d), 'Тренировка завершена', '', '', '', '', '✓', new Date(ct).toLocaleString('ru-RU', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) + (log.rep[dk] >= ct ? ' · отчет в Telegram отправлен' : ' · отчет в Telegram не отправлен')]);
+    const ct = log.end[dk]; if (ct) rows.push([w.n, d.n, dayName(d), 'Тренировка завершена', '', '', '', '', '✓', new Date(ct).toLocaleString('ru-RU', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) + (log.rep[dk] >= ct ? ' · отчет в Telegram отправлен' : ' · отчет в Telegram не отправлен')]);
   }));
   return rows;
 }
@@ -872,7 +843,7 @@ const emptyLocal = () => !Object.keys(log.s).length && !Object.keys(log.c).lengt
 if (canSync()) {
   if (emptyLocal()) {
     fetch(`${SURL}?id=${encodeURIComponent(C.id)}&token=${encodeURIComponent(C.token)}`).then(r => r.json()).then(j => {
-      if (j.ok && j.log && emptyLocal()) { log = Object.assign({s:{}, c:{}, f:{}, x:{}, fin:{}, end:{}, rep:{}, body:{}, wt:[]}, j.log); log.syncedAt = Date.now(); repInit(); saveLocal(); rerender(); toast('Твои отметки восстановлены'); }
+      if (j.ok && j.log && emptyLocal()) { log = Object.assign({s:{}, c:{}, f:{}, x:{}, fin:{}, end:{}, rep:{}, body:{}, wt:[]}, j.log); log.syncedAt = Date.now(); saveLocal(); rerender(); toast('Твои отметки восстановлены'); }
     }).catch(() => {});
   } else if (log.syncDirty) pushNow();
   addEventListener('online', () => { if (log.syncDirty) pushNow(); });
