@@ -34,6 +34,11 @@ const CLIENTS = {
     sheet: '1NKLnxFTr_femGvEc5azsRsODt6UNdz-zbIAKgzQowcg',
     token: 'e3c634102ea1ef90debfaff4'
   },
+  ivan: {
+    name: "Иван",
+    sheet: '1n75ht6jEMappAVEQ9pFr9IAQaKpBQ0R0vWvEP9sR3-I',
+    token: '03414b9fdade71bb58f0023c'
+  },
   stepa: {
     name: "Степа",
     sheet: '13Jry4QzrDUO-M-OcOodB1ae-9nvEbRyTCVqWDYDuMW8',
