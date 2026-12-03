@@ -1,7 +1,8 @@
 """Настройки подопечного: Давид (таблица «трен.план Давид мес1»)."""
 
 # Оплата пакетами по 3 месяца, оплачено 5 октября 2026
-CLIENT = {"id": "david", "name": "Давид", "payStart": "2026-10-05", "payEvery": 3}
+SHEET_ID = "1RjbYRj1FuKJqu0f3AlabY1z7UD8XjWwrH9eFarH3no4"  # таблица подопечного — сюда приложение пишет отметки
+CLIENT = {"id": "david", "name": "Давид", "payStart": "2026-10-05", "payEvery": 3, "token": "3ca17f665054f3c668f9bf23"}
 COACH_NOTE = ""
 DELOAD = []
 CHART_NOTE = ""

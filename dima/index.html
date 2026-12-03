@@ -225,11 +225,14 @@ nav.tabs a.on{color:var(--acct);background:var(--fill)}
 </div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div class="toast" id="toast" role="status"></div>
+<script src="../sync.js"></script>
 <script src="program.js"></script>
 <script>
 {
 const P = window.PROGRAM, W = P.weeks, C = P.client;
 const U = C.unit || 'кг'; // единица веса снарядов: кг или lbs
+const SURL = window.SYNC_URL || '';
+const canSync = () => !!(SURL && C.token);
 // у отдельного упражнения единица может отличаться — берем ее из плана
 const unitOf = it => { const t = (it.sets || []).map(s => s.plan || '').join(' ') + ' ' + (it.note || ''); return /\d\s*(lbs|lb|лбс)\b/i.test(t) ? 'lbs' : /\d\s*кг/.test(t) ? 'кг' : U; };
 document.title = 'Тренировки · ' + C.name;
@@ -239,7 +242,8 @@ const num = v => String(v).replace('.', ',');
 const KEY = 'andy-log:' + C.id, PKEY = 'andy-photo:' + C.id, TKEY = 'andy-theme';
 let log = {s:{}, c:{}, f:{}, x:{}, fin:{}, body:{}, wt:[]};
 try { log = Object.assign(log, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {} };
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {} };
+const save = () => { saveLocal(); schedulePush(); };
 let photo = ''; try { photo = localStorage.getItem(PKEY) || ''; } catch (e) {}
 let theme = 'auto'; try { theme = localStorage.getItem(TKEY) || 'auto'; } catch (e) {}
 let week = null, exSel = null;
@@ -602,6 +606,9 @@ function vProfile() {
   <section class="st"><h2>Оплата</h2>
     <div class="card remind" style="display:flex"><span class="ic">${I.card}</span><span style="flex:1"><b style="font-weight:600">Следующая оплата — ${esc(fmtDate(pay.d))}</b><br><span class="sub">${pay.days === 0 ? 'сегодня' : `через ${pay.days} ${plural(pay.days, 'день', 'дня', 'дней')}`} · ${payRule()}</span></span></div>
   </section>
+  ${canSync() ? `<section class="st"><h2>Связь с тренером</h2>
+    <div class="card remind" style="display:flex"><span class="ic">${I.share.replace('width="18" height="18" ', '').replace(' style="vertical-align:-3px"', '')}</span><span style="flex:1"><b style="font-weight:600">Отметки уходят тренеру сами</b><br><span class="sub" id="syncst">${syncText()}</span></span></div>
+  </section>` : ''}
   <section class="st"><h2>Оформление</h2>
     <div class="seg" role="group" aria-label="Тема">${[['auto', 'Авто'], ['light', 'Светлая'], ['dark', 'Темная']].map(([k, t]) => `<button data-theme-set="${k}" class="${theme === k ? 'on' : ''}" aria-pressed="${theme === k}">${t}</button>`).join('')}</div>
   </section>
@@ -787,6 +794,55 @@ $('#photoIn').addEventListener('change', e => {
 });
 addEventListener('hashchange', () => { closeSheet(); route(); scrollTo(0, 0); });
 route();
+
+/* ---------- связь с таблицей тренера ----------
+   После каждого изменения (через 3 секунды тишины) отправляем все отметки в Google Таблицу
+   подопечного через скрипт тренера. Если на телефоне пусто (новый телефон, очистили данные) —
+   забираем сохраненную копию из таблицы. */
+function syncText() {
+  if (log.syncDirty && !navigator.onLine) return 'Нет интернета — отправлю, когда появится связь';
+  if (log.syncDirty) return 'Отправляю…';
+  return log.syncedAt ? 'Последняя отправка: ' + new Date(log.syncedAt).toLocaleString('ru-RU', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) : 'Еще ничего не отправлено';
+}
+const updSync = () => { const el = $('#syncst'); if (el) el.textContent = syncText(); };
+function diaryRows() {
+  const rows = [];
+  W.forEach(w => w.days.forEach(d => {
+    if (d.kind !== 'gym') return;
+    const dk = did(w.n, d.n), f = log.f[dk];
+    const touched = dayStat(w, d).done > 0 || (f && (f.feel || f.note)) || Object.keys(log.s).some(k => k.startsWith(dk + '-'));
+    if (!touched) return;
+    d.items.forEach((it, i) => {
+      if (it.cardio) { rows.push([w.n, d.n, dayName(d), it.name + (it.min ? ` · ${it.min} мин` : ''), '', '', '', '', carDone(w.n, d.n, i, it) ? '✓' : '', '']); return; }
+      it.sets.forEach((s, k) => { const v = log.s[sid(w.n, d.n, i, k)] || {};
+        rows.push([w.n, d.n, dayName(d), it.name, setLabel(it.sets, k), s.plan || '', v.kg ? v.kg + ' ' + unitOf(it) : '', v.reps || '', setDone(w.n, d.n, i, k, s) ? '✓' : '', k === 0 ? (log.x[cid(w.n, d.n, i)] || '') : '']); });
+    });
+    if (f && (f.feel || f.note)) rows.push([w.n, d.n, dayName(d), 'Как прошла тренировка', '', '', '', '', '', [f.feel, f.note].filter(Boolean).join('. ')]);
+  }));
+  return rows;
+}
+let syncT = 0;
+function pushNow() {
+  clearTimeout(syncT); syncT = 0;
+  if (!canSync()) return;
+  const {syncDirty, syncedAt, ...data} = log;
+  const body = JSON.stringify({id: C.id, token: C.token, log: data, rows: diaryRows(), sentAt: new Date().toLocaleString('ru-RU'),
+    profile: {h: log.body?.h || '', age: log.body?.age || '', weights: [...log.wt].sort((a, b) => a.d.localeCompare(b.d))}});
+  fetch(SURL, {method: 'POST', mode: 'no-cors', keepalive: body.length < 60000, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body})
+    .then(() => { log.syncDirty = false; log.syncedAt = Date.now(); saveLocal(); updSync(); })
+    .catch(() => { log.syncDirty = true; saveLocal(); updSync(); });
+}
+function schedulePush() { if (!canSync()) return; log.syncDirty = true; saveLocal(); clearTimeout(syncT); syncT = setTimeout(pushNow, 3000); }
+const emptyLocal = () => !Object.keys(log.s).length && !Object.keys(log.c).length && !Object.keys(log.x).length && !Object.keys(log.f).length && !log.wt.length && !Object.keys(log.body || {}).length;
+if (canSync()) {
+  if (emptyLocal()) {
+    fetch(`${SURL}?id=${encodeURIComponent(C.id)}&token=${encodeURIComponent(C.token)}`).then(r => r.json()).then(j => {
+      if (j.ok && j.log && emptyLocal()) { log = Object.assign({s:{}, c:{}, f:{}, x:{}, fin:{}, body:{}, wt:[]}, j.log); log.syncedAt = Date.now(); saveLocal(); rerender(); toast('Твои отметки восстановлены'); }
+    }).catch(() => {});
+  } else if (log.syncDirty) pushNow();
+  addEventListener('online', () => { if (log.syncDirty) pushNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && syncT) pushNow(); });
+}
 if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 }
 </script>

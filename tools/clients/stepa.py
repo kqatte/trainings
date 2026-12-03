@@ -1,7 +1,8 @@
 """Настройки подопечного: Степа (таблица «трен план Степа мес 1»)."""
 
 # Оплата помесячно, первая — 7 ноября 2026; веса в таблице в фунтах
-CLIENT = {"id": "stepa", "name": "Степа", "payDay": 7, "unit": "lbs"}
+SHEET_ID = "13Jry4QzrDUO-M-OcOodB1ae-9nvEbRyTCVqWDYDuMW8"  # таблица подопечного — сюда приложение пишет отметки
+CLIENT = {"id": "stepa", "name": "Степа", "payDay": 7, "unit": "lbs", "token": "7e856c69be072287e0041f52"}
 COACH_NOTE = ""
 DELOAD = []
 CHART_NOTE = ""

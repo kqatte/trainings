@@ -1,6 +1,7 @@
 """Настройки подопечного: Егор."""
 
-CLIENT = {"id": "egor", "name": "Егор", "payDay": 1}
+SHEET_ID = "1euG48XwpLK1605Bo5XTOjVdokfiNSYsQXApGg69uN3I"  # таблица подопечного — сюда приложение пишет отметки
+CLIENT = {"id": "egor", "name": "Егор", "payDay": 1, "token": "b1da9786a3b93bfe16ecef2e"}
 COACH_NOTE = ""
 DELOAD = []
 CHART_NOTE = ""
