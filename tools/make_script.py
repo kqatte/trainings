@@ -17,6 +17,17 @@ for path in sorted(glob.glob(os.path.join(here, "clients", "*.py"))):
     clients[m.CLIENT["id"]] = {"name": m.CLIENT["name"], "sheet": m.SHEET_ID, "token": m.CLIENT["token"]}
 
 tpl = open(os.path.join(here, "apps-script", "Code.template.gs"), encoding="utf-8").read()
-code = tpl.replace("__CLIENTS__", json.dumps(clients, ensure_ascii=False, indent=2))
+# короткие строки: при копировании с телефона длинные строки иногда переносятся и ломают код
+lines = ["{"]
+ids = list(clients)
+for n, cid in enumerate(ids):
+    c = clients[cid]
+    lines.append(f"  {cid}: {{")
+    lines.append(f"    name: {json.dumps(c['name'], ensure_ascii=False)},")
+    lines.append(f"    sheet: '{c['sheet']}',")
+    lines.append(f"    token: '{c['token']}'")
+    lines.append("  }" + ("," if n < len(ids) - 1 else ""))
+lines.append("}")
+code = tpl.replace("__CLIENTS__", "\n".join(lines))
 open(os.path.join(here, "apps-script", "Code.gs"), "w", encoding="utf-8").write(code)
 print("Code.gs:", ", ".join(c["name"] for c in clients.values()))
