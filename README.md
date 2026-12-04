@@ -9,6 +9,7 @@
 | Степа | `stepa/` | https://kqatte.github.io/trainings/stepa/ |
 | Дима | `dima/` | https://kqatte.github.io/trainings/dima/ |
 | Иван | `ivan/` | https://kqatte.github.io/trainings/ivan/ |
+| Стас | `stas/` | https://kqatte.github.io/trainings/stas/ |
 | Давид | `david/` | https://kqatte.github.io/trainings/david/ |
 
 ## Как устроено
