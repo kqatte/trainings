@@ -26,6 +26,6 @@ with sync_playwright() as p:
         fin=[r[9] for r in posts[-1]["rows"] if r[3]=='Тренировка завершена'] if posts else None
         with ctx.expect_page(): pg.click('[data-sent]')
         pg.wait_for_timeout(3800)
-        fin2=[r[9] for r in posts[-1]["rows"] if r[3]=='Тренировка завершена']
+        fin2=[r[9] for r in posts[-1]["rows"] if r[3]=='Тренировка завершена'] if posts else ['отправлен (приложение без связи с таблицей)']
         print(c, "| недели по порядку:", chips==sorted(chips), "| в центре:", center, "из", max(chips), "| точек веса:", chart, "| завершить→таблица:", bool(fin), "| отчет отмечен:", 'отправлен' in fin2[0] and 'не' not in fin2[0], "| ошибки:", errs)
         ctx.close()

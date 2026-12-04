@@ -4,6 +4,7 @@
 
 | Подопечный | Папка | Ссылка |
 |---|---|---|
+| Энди (пример шаблона, данные Егора, в таблицу не пишет) | `andy/` | https://kqatte.github.io/trainings/andy/ |
 | Егор | `egor/` | https://kqatte.github.io/trainings/egor/ |
 | Илья | `ilya/` | https://kqatte.github.io/trainings/ilya/ |
 | Степа | `stepa/` | https://kqatte.github.io/trainings/stepa/ |
