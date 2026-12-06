@@ -845,7 +845,7 @@ function pushNow() {
   const {syncDirty, syncedAt, ...data} = log;
   const body = JSON.stringify({id: C.id, token: C.token, log: data, rows: diaryRows(), sentAt: new Date().toLocaleString('ru-RU'),
     profile: {h: log.body?.h || '', age: log.body?.age || '', weights: [...log.wt].sort((a, b) => a.d.localeCompare(b.d))}});
-  fetch(SURL, {method: 'POST', mode: 'no-cors', keepalive: body.length < 60000, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body})
+  fetch(SURL, {method: 'POST', mode: 'no-cors', keepalive: new Blob([body]).size < 60000, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body})
     .then(() => { log.syncDirty = false; log.syncedAt = Date.now(); saveLocal(); updSync(); })
     .catch(() => { log.syncDirty = true; saveLocal(); updSync(); });
 }
