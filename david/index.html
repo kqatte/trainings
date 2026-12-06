@@ -297,7 +297,8 @@ const pctTxt = p => Math.round(p * 100) + '%';
 function weekStat(w) { let d = 0, t = 0; w.days.forEach(x => { const s = dayStat(w, x); d += s.done; t += s.total; }); return t ? d / t : 0; }
 const gymDays = () => W.flatMap(w => w.days.filter(d => d.kind === 'gym').map(d => [w, d]));
 function nextDay() {
-  const all = gymDays(); let last = -1;
+  // дни, которые тренер решил пропустить (PROGRAM.skip), в очередь тренировок не попадают
+  const sk = P.skip || [], all = gymDays().filter(([w, d]) => !sk.some(x => x[0] === w.n && x[1] === d.n)); let last = -1;
   all.forEach(([w, d], i) => { if (dayStat(w, d).done) last = i; });
   if (last < 0) return all[0];
   const [w, d] = all[last];
@@ -371,6 +372,7 @@ const fmtDate = (d, o) => d.toLocaleDateString('ru-RU', o || {day: 'numeric', mo
 // оплата: каждый месяц в день payDay или пакетами раз в payEvery месяцев начиная с payStart
 function nextPay() {
   const t = today0(); let d;
+  if (!C.payStart && !C.payDay) return {d: null, days: 99}; // дата оплаты еще не задана
   if (C.payStart) {
     const s = new Date(C.payStart + 'T00:00:00'), k = C.payEvery || 1; let i = 0;
     do { i++; d = new Date(s.getFullYear(), s.getMonth() + k * i, s.getDate()); } while (d <= t);
@@ -616,9 +618,9 @@ function vProfile() {
       <label class="fld"><span>Возраст, лет</span><input inputmode="numeric" data-body="age" value="${esc(b.age)}" placeholder="—"></label>
     </div>
   </section>
-  <section class="st"><h2>Оплата</h2>
+  ${pay.d ? `<section class="st"><h2>Оплата</h2>
     <div class="card remind" style="display:flex"><span class="ic">${I.card}</span><span style="flex:1"><b style="font-weight:600">Следующая оплата — ${esc(fmtDate(pay.d))}</b><br><span class="sub">${pay.days === 0 ? 'сегодня' : `через ${pay.days} ${plural(pay.days, 'день', 'дня', 'дней')}`} · ${payRule()}</span></span></div>
-  </section>
+  </section>` : ''}
   ${canSync() ? `<section class="st"><h2>Связь с тренером</h2>
     <div class="card remind" style="display:flex"><span class="ic">${I.share.replace('width="18" height="18" ', '').replace(' style="vertical-align:-3px"', '')}</span><span style="flex:1"><b style="font-weight:600">Отметки уходят тренеру сами</b><br><span class="sub" id="syncst">${syncText()}</span></span></div>
   </section>` : ''}

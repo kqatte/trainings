@@ -11,6 +11,7 @@
 | Дима | `dima/` | https://kqatte.github.io/trainings/dima/ |
 | Иван | `ivan/` | https://kqatte.github.io/trainings/ivan/ |
 | Стас | `stas/` | https://kqatte.github.io/trainings/stas/ |
+| Мирали | `mirali/` | https://kqatte.github.io/trainings/mirali/ |
 | Давид | `david/` | https://kqatte.github.io/trainings/david/ |
 
 ## Как устроено

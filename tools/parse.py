@@ -150,6 +150,7 @@ prog = {
   "plank": CFG.PLANK if CFG.PLANK is not None else [[k, v] for k, v in sorted(plank.items())],
 }
 if CFG.DELOAD: prog["deload"] = CFG.DELOAD
+if getattr(CFG, "SKIP_DAYS", None): prog["skip"] = [list(x) for x in CFG.SKIP_DAYS]
 if CFG.CHART_NOTE: prog["chartNote"] = CFG.CHART_NOTE
 txt = yo(json.dumps(prog, ensure_ascii=False, separators=(",", ":")))
 # у подопечных в lbs единица везде lbs: цифры не переводим, меняем только подпись
