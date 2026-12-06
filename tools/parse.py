@@ -152,5 +152,8 @@ prog = {
 if CFG.DELOAD: prog["deload"] = CFG.DELOAD
 if CFG.CHART_NOTE: prog["chartNote"] = CFG.CHART_NOTE
 txt = yo(json.dumps(prog, ensure_ascii=False, separators=(",", ":")))
+# у подопечных в lbs единица везде lbs: цифры не переводим, меняем только подпись
+if CFG.CLIENT.get("unit") == "lbs":
+    txt = txt.replace("кг", "lbs")
 open(out, "w", encoding="utf-8").write("window.PROGRAM = " + txt + ";\n")
 print(len(weeks), "weeks;", sum(1 for w in weeks for d in w["days"] for it in d.get("items", []) if it.get("video")), "video links; plank", plank)

@@ -234,7 +234,8 @@ const U = C.unit || 'кг'; // единица веса снарядов: кг и
 const SURL = window.SYNC_URL || '';
 const canSync = () => !!(SURL && C.token);
 // у отдельного упражнения единица может отличаться — берем ее из плана
-const unitOf = it => { const t = (it.sets || []).map(s => s.plan || '').join(' ') + ' ' + (it.note || ''); return /\d\s*(lbs|lb|лбс)\b/i.test(t) ? 'lbs' : /\d\s*кг/.test(t) ? 'кг' : U; };
+const BU = U === 'lbs' ? 'lbs' : 'кг'; // вес тела — в тех же единицах
+const unitOf = it => { if (U === 'lbs') return 'lbs'; const t = (it.sets || []).map(s => s.plan || '').join(' ') + ' ' + (it.note || ''); return /\d\s*(lbs|lb|лбс)\b/i.test(t) ? 'lbs' : /\d\s*кг/.test(t) ? 'кг' : U; };
 document.title = 'Тренировки · ' + C.name;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -552,8 +553,8 @@ function bodyW() {
   const a = L[0], b = L[L.length - 1], diff = Math.round((b.kg - a.kg) * 10) / 10;
   if (L.length > 1) charts.set('bwchart', {pts: L.map(e => { const t = new Date(e.d); return {v: e.kg, s: 'p', t: t.getTime(), lab: t.getDate() + '.' + String(t.getMonth() + 1).padStart(2, '0')}; }), label: 'Вес тела по датам'});
   return `<section class="st"><h2>Вес тела</h2>
-    <div class="card"><p class="big" style="font-size:2rem">${num(b.kg)} кг</p>
-      <p class="sub">${L.length > 1 ? `${diff > 0 ? '+' : ''}${num(diff)} кг с ${esc(fmtDate(new Date(a.d)))} · ${L.length} ${plural(L.length, 'запись', 'записи', 'записей')}` : `${esc(fmtDate(new Date(b.d)))} · после следующего взвешивания здесь появится график`}</p>
+    <div class="card"><p class="big" style="font-size:2rem">${num(b.kg)} ${BU}</p>
+      <p class="sub">${L.length > 1 ? `${diff > 0 ? '+' : ''}${num(diff)} ${BU} с ${esc(fmtDate(new Date(a.d)))} · ${L.length} ${plural(L.length, 'запись', 'записи', 'записей')}` : `${esc(fmtDate(new Date(b.d)))} · после следующего взвешивания здесь появится график`}</p>
       ${L.length > 1 ? `<div class="lc" id="bwchart"></div>` : ''}</div></section>`;
 }
 function vProgress() {
@@ -601,12 +602,12 @@ function vProfile() {
   </section>
   <section class="st"><h2>Текущие параметры</h2>
     <div class="card">
-      <div class="row"><div><p class="cap">Вес</p><p class="big" style="font-size:2.25rem;margin-top:4px">${last ? num(last.kg) + ' кг' : '—'}</p>
-        ${diff !== null ? `<p class="sub">${diff > 0 ? '+' : ''}${num(diff)} кг с ${esc(fmtDate(new Date(first.d)))}</p>` : last ? `<p class="sub">${esc(fmtDate(new Date(last.d)))}</p>` : '<p class="sub">Пока нет записей</p>'}</div></div>
+      <div class="row"><div><p class="cap">Вес</p><p class="big" style="font-size:2.25rem;margin-top:4px">${last ? num(last.kg) + ' ' + BU : '—'}</p>
+        ${diff !== null ? `<p class="sub">${diff > 0 ? '+' : ''}${num(diff)} ${BU} с ${esc(fmtDate(new Date(first.d)))}</p>` : last ? `<p class="sub">${esc(fmtDate(new Date(last.d)))}</p>` : '<p class="sub">Пока нет записей</p>'}</div></div>
       ${L.length > 1 ? `<div class="lc" id="wtchart" style="height:150px"></div>` : ''}
       <p class="sub" style="margin-top:12px;${ws.due ? 'color:var(--acct);font-weight:600' : ''}">${ws.first ? 'Запиши вес — дальше напомню взвеситься раз в две недели' : ws.due ? 'Пора взвеситься: прошло ' + ws.since + ' ' + plural(ws.since, 'день', 'дня', 'дней') : 'Следующее взвешивание: ' + esc(fmtDate(ws.next))}</p>
-      <form class="win" id="wform"><input id="wkg" inputmode="decimal" enterkeyhint="done" placeholder="Вес, кг" aria-label="Вес, кг" style="text-align:left"><button class="btn" type="submit" style="min-height:44px">Записать</button></form>
-      ${L.length ? `<div class="wl">${L.slice(-5).reverse().map(e => `<div><span>${esc(fmtDate(new Date(e.d)))}</span><span style="display:flex;align-items:center;gap:4px"><b style="font-weight:600">${num(e.kg)} кг</b><button data-delw="${esc(e.d)}" aria-label="Удалить запись">×</button></span></div>`).join('')}</div>` : ''}
+      <form class="win" id="wform"><input id="wkg" inputmode="decimal" enterkeyhint="done" placeholder="Вес, ${BU}" aria-label="Вес, ${BU}" style="text-align:left"><button class="btn" type="submit" style="min-height:44px">Записать</button></form>
+      ${L.length ? `<div class="wl">${L.slice(-5).reverse().map(e => `<div><span>${esc(fmtDate(new Date(e.d)))}</span><span style="display:flex;align-items:center;gap:4px"><b style="font-weight:600">${num(e.kg)} ${BU}</b><button data-delw="${esc(e.d)}" aria-label="Удалить запись">×</button></span></div>`).join('')}</div>` : ''}
     </div>
   </section>
   <section class="st"><h2>Общие данные</h2>
