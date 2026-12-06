@@ -39,6 +39,11 @@ const CLIENTS = {
     sheet: '1n75ht6jEMappAVEQ9pFr9IAQaKpBQ0R0vWvEP9sR3-I',
     token: '03414b9fdade71bb58f0023c'
   },
+  makar: {
+    name: "Макар",
+    sheet: '1Aet0q2XHQoNWmcbjAfdm7k9N-hfu2nID7MDASopqlv8',
+    token: '99dd314f7cf62a3c21c271d4'
+  },
   mirali: {
     name: "Мирали",
     sheet: '1tEldU1869F51f7G6HZhgcIyxizFuSyvOGr8fE5TZzPM',

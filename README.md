@@ -12,6 +12,7 @@
 | Иван | `ivan/` | https://kqatte.github.io/trainings/ivan/ |
 | Стас | `stas/` | https://kqatte.github.io/trainings/stas/ |
 | Мирали | `mirali/` | https://kqatte.github.io/trainings/mirali/ |
+| Макар (бесплатная программа, без оплаты) | `makar/` | https://kqatte.github.io/trainings/makar/ |
 | Давид | `david/` | https://kqatte.github.io/trainings/david/ |
 
 ## Как устроено
