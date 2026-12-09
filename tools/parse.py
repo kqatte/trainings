@@ -33,6 +33,7 @@ def isb(v):
 
 
 weeks, week, day = [], None, None
+pending = None  # строка-заголовок «Неделя N» без дня: неделя начнется с первого дня под ней
 for idx, r in enumerate(rows):
     if idx < 2:
         continue
@@ -40,8 +41,12 @@ for idx, r in enumerate(rows):
     r = (r + [""] * 14)[:14]
     A, B, C, D = (x.strip() for x in r[:4])
     if A.startswith("Неделя") and not B:
+        pending = A
         continue
+    if not A and B.startswith("День") and pending:
+        A = pending  # у первого дня недели в колонке A пусто — берем номер из заголовка
     if A.startswith("Неделя"):
+        pending = None
         # RENUMBER: номер недели по порядку, если в таблице опечатка в подписи
         n = len(weeks) + 1 if getattr(CFG, "RENUMBER", False) else int(A.split()[1])
         week = {"n": n, "days": []}
