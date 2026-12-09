@@ -13,7 +13,7 @@
 | Стас | `stas/` | https://kqatte.github.io/trainings/stas/ |
 | Мирали | `mirali/` | https://kqatte.github.io/trainings/mirali/ |
 | Макар (бесплатная программа, без оплаты) | `makar/` | https://kqatte.github.io/trainings/makar/ |
-| Егор 2 (Егор К, в приложении «Егор») | `egor2/` | https://kqatte.github.io/trainings/egor2/ |
+| Егор К / «Егор 2» (в приложении «Егор») | `egork/` | https://kqatte.github.io/trainings/egork/ |
 | Давид | `david/` | https://kqatte.github.io/trainings/david/ |
 
 ## Как устроено

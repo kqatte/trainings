@@ -29,7 +29,7 @@ const CLIENTS = {
     sheet: '1euG48XwpLK1605Bo5XTOjVdokfiNSYsQXApGg69uN3I',
     token: 'b1da9786a3b93bfe16ecef2e'
   },
-  egor2: {
+  egork: {
     name: "Егор",
     sheet: '14q1BVmIsHwRFCyUGnGRNkrj4EdkhFOxn2_zhPt88Dlw',
     token: 'bd68d4adb17fc856070609ab'
