@@ -337,7 +337,10 @@ function loggedTop(name) {
 }
 function series(e) {
   const map = new Map(e.pts.map(p => [p[0], {w: p[0], v: p[1], s: p[2] || 'p'}]));
-  Object.entries(loggedTop(e.alias || e.name)).forEach(([w, v]) => map.set(+w, {w: +w, v, s: 'a'}));
+  Object.entries(loggedTop(e.alias || e.name)).forEach(([w, v]) => {
+    // При замене упражнения в зале старые поля телефона относятся к другому движению.
+    if (!e.confirmed?.[w]) map.set(+w, {w: +w, v, s: 'a'});
+  });
   return [...map.values()].sort((a, b) => a.w - b.w);
 }
 function whatsNew(w, d) {
@@ -363,7 +366,8 @@ function lastTime(wn, dn, name) {
   const [w, d, it, i] = h;
   const facts = it.sets.map((s, k) => log.s[sid(w.n, d.n, i, k)]).filter(f => f && (f.kg || f.reps)).map(f => `${f.kg || '—'} ${unitOf(it)} × ${f.reps || '—'}`);
   const plans = it.sets.filter(s => s.plan && !s.warm).map(s => s.plan);
-  const what = facts.length ? esc(facts.join(', ')) : plans.length ? esc(plans.join(', ')) : esc(it.note);
+  const confirmed = wEntry(name)?.confirmed?.[w.n];
+  const what = confirmed ? esc(confirmed) : facts.length ? esc(facts.join(', ')) : plans.length ? esc(plans.join(', ')) : esc(it.note);
   return `<p class="prev"><span class="sub">В прошлый раз, неделя ${w.n}:</span> ${what}</p>`;
 }
 const DAYMS = 864e5;
