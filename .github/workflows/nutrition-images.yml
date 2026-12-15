@@ -1,0 +1,45 @@
+name: Nutrition image cache
+on:
+  push:
+    paths:
+      - '.github/workflows/nutrition-images.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow requests
+      - name: Download and validate images
+        run: |
+          python - <<'PY'
+          import json, pathlib, requests, io
+          from PIL import Image, ImageOps
+          urls = json.loads("{\"oat\":\"https://cdn.food.ru/unsigned/fit/640/480/ce/0/czM6Ly9tZWRpYS9waWN0dXJlcy8yMDI1MDcwMi8zMmpKUFguanBlZw.jpg\",\"buck\":\"https://imgproxy.kuper.ru/imgproxy/size-680-680/czM6Ly9zYi1vYnMtcHJvZC1jb250ZW50LWltYWdlczAxL3Byb2R1Y3RzLzIwMzE1MDM2L29yaWdpbmFsLzEvMjAyNS0wNC0wNyUyMDA5JTNBNTIlM0EwNy4zMzAwNjAlMkIwMCUzQTAwLzIwMzE1MDM2XzEuanBn\",\"rice\":\"https://cdn.food.ru/unsigned/fit/640/480/ce/0/czM6Ly9tZWRpYS9waWN0dXJlcy8yMDI2MDIyNC9pVjY3Wm4uanBlZw.jpg\",\"stevia\":\"https://apteki.me/static/images/product/23469/460x460_milford-steviya-tabletki-100-sht.jpg\",\"berry\":\"https://recipeimages.migros.ch/crop/v-w-1600-h-1600-a-center_center/708bc68a750115c7a11c8b50a05b3e95a9c83c00/bowl-a-la-banane-et-aux-framboises-0-1-1.jpg\",\"toast\":\"https://www.justspices.es/media/recipe/Mix_Tostadas_Dulces_Tostada_dulce_con_mermelada_de_frambuesa-2.jpg\",\"salad\":\"https://avatars.mds.yandex.net/get-weather/10145165/AyGotimLZbeJZGRVYCDc/orig\",\"cabbage\":\"https://ss.metronews.ru/userfiles/materials/200/2006605/858x540_3b846e77.jpg\",\"home\":\"https://staticsmaker.iplsc.com/smaker_production_2023_02_17/a18f9b542db762e0456dddb16b1419cd-content.jpg\",\"butter\":\"https://impuls.migros.ch/dam/jcr%3A0040eeee-1cb8-4330-8969-06fc3014cdf5/butter-aufs-brot-streichen.jpg\",\"nuts\":\"https://grannysorganic.com/cdn/shop/files/rn-image_picker_lib_temp_003707ee-ba5d-460c-b0ad-a0697b398819.png?v=1773785379&width=1445\",\"corn\":\"https://static.mega-image.ro/medias/sys_master/h54/hf6/9099951276062.jpg\",\"sen\":\"https://gurmenia.am/u/items/5SGMef8XKsB7zeiSqr.jpg\",\"meal0\":\"https://alimero.ru/uploads/images/18/76/55/2021/07/16/a71f5b.jpg\",\"meal1\":\"https://krufors.com/assets/handy-product--5sz9Jo5.jpg\",\"meal2\":\"https://www.justspices.es/media/recipe/Mix_Tostadas_Dulces_Tostada_dulce_con_mermelada_de_frambuesa-2.jpg\",\"meal3\":\"https://image.deutschesee.de/public/media/b0/1a/50/1710236470/Thunfisch-Pasta-Tomate-kaufen-83996-02.jpg?ts=1710236470\",\"meal4\":\"https://s3.us-west-2.amazonaws.com/content.podia.com/q2jp9rowd927d1wta7ndk7geeef9\",\"meal5\":\"https://snapcalorie-webflow-website.s3.us-east-2.amazonaws.com/media/food_pics_v2/medium/penne_chicken_pasta.jpg\",\"meal6\":\"https://storage.googleapis.com/fitia_recipe_images/GR-R-V-00018805%2Fv2%2Frect.jpeg\",\"meal7\":\"https://www.arise-app.com/images/dishes/pt/prato-com-peixe-e-vegetais-44iahb.webp\"}")
+          folder = pathlib.Path('egork/nutrition/images')
+          folder.mkdir(parents=True, exist_ok=True)
+          report = {}
+          for key, url in urls.items():
+              try:
+                  r = requests.get(url, timeout=20, headers={'User-Agent':'Mozilla/5.0', 'Accept':'image/*'})
+                  r.raise_for_status()
+                  if len(r.content)>20000000: raise ValueError('oversize')
+                  im = ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert('RGB')
+                  if min(im.size)<150: raise ValueError('too small')
+                  im.thumbnail((1000,1000))
+                  im.save(folder/(key+'.jpg'), quality=85, optimize=True)
+                  report[key] = 'ok'
+              except Exception as e:
+                  report[key] = str(e)
+          (folder/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Save local files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add egork/nutrition/images
+          git diff --cached --quiet || git commit -m "Cache nutrition photographs"
+          git push
