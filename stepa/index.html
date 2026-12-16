@@ -280,7 +280,14 @@ new MutationObserver(() => { if (theme === 'auto') { const b = document.querySel
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); if (theme === 'auto') rerender(); });
 
 /* ---------- данные ---------- */
-const sid = (w, d, i, s) => `${w}-${d}-${i}-${s}`, cid = (w, d, i) => `${w}-${d}-${i}`, did = (w, d) => `${w}-${d}`;
+// Неделя 5, день 2. Старые позиции 0 и 2–5 остаются у тех же упражнений.
+// Ключ 1 зарезервирован за прежней тягой блока. Два новых упражнения получают 6 и 7.
+const upper52 = W.find(w => w.n === 5)?.days.find(d => d.n === 2)?.items;
+const slots52 = upper52?.[1]?.name === 'Подтягивания в гравитроне' &&
+  upper52?.[2]?.name === 'Тяга гантели к поясу одной рукой' ? [0, 6, 7, 2, 3, 4, 5] : null;
+const did = (w, d) => `${w}-${d}`;
+const cid = (w, d, i) => `${did(w, d)}-${w === 5 && d === 2 && slots52 ? (slots52[i] ?? i) : i}`;
+const sid = (w, d, i, s) => `${cid(w, d, i)}-${s}`;
 const setDone = (w, d, i, s, set) => log.s[sid(w,d,i,s)]?.done ?? set.done;
 const carDone = (w, d, i, it) => log.c[cid(w,d,i)] ?? it.done;
 const getW = n => W.find(x => x.n === n), getD = (w, n) => w.days.find(x => x.n === n);
