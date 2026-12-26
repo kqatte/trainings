@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f0e2"><title>Питание Паши · Первая неделя</title>
+<link rel="icon" href="../icon-192.png"><link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}html{--bg:#f3f0e2;--ink:#232b37;--card:#fdfbf4;--red:#983029;--sub:#5b6268;--line:#dedaca;--link:#983029;--sel:#e2edde;--ok:#285a40}
+html.dark{--bg:#232b37;--ink:#f3f0e2;--card:#2e3948;--sub:#bec7cf;--line:#45505f;--link:#ffb1a3;--sel:#21463b;--ok:#b4edc5;color-scheme:dark}
+body{margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(42px + env(safe-area-inset-bottom));max-width:640px;background:var(--bg);color:var(--ink);font:500 16px/1.48 Manrope,system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2{font:500 29px/1.14 Jost,system-ui,sans-serif;letter-spacing:-.025em}h2{font-size:23px}
+a,button,summary,input{font:inherit;color:inherit;cursor:pointer}a{text-decoration:none}button{border:none;background:none;padding:0;min-height:44px}
+header,.row,.group a,.snack,.label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:15px}header a{color:var(--link);display:flex;align-items:center;gap:5px;min-height:42px}
+small,.sub,footer{font-size:14px;color:var(--sub)}.cap{font-size:11px;letter-spacing:.11em;font-weight:700;text-transform:uppercase}
+.hero,.box,.snack{border-radius:23px;padding:20px;margin-bottom:14px}.hero{background:#983029;color:#fff9eb;overflow:hidden;position:relative}
+.hero h1{max-width:72%;font-size:clamp(28px,6.8vw,36px);margin:14px 0 24px;text-wrap:balance;position:relative}
+.hero svg{width:32%;max-width:164px;position:absolute;right:-5px;top:3px}
+.hero p{position:relative;font-size:15px;max-width:33em}
+.box{background:var(--card)}.box h2+p,.box p+p,details p{margin-top:10px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:17px 0 15px}
+.days button{border:1px solid var(--line);border-radius:14px;background:var(--bg);line-height:1.2;font-size:16px;min-width:0;height:54px}
+.days button span{display:block;font-size:13px;margin-top:3px}
+.days .done{background:var(--sel);color:var(--ok)}.days button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}label{min-width:0;font-size:12px;font-weight:600}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 6px;font-size:16px;color:inherit;margin-top:5px}
+input{text-align:center;cursor:text}textarea{font:inherit;cursor:text;padding:12px;resize:vertical;font-size:14px}
+.primary{padding:10px 12px;width:100%;border-radius:14px;background:var(--red);color:#fff9eb;font-weight:600}
+.primary[aria-pressed=true]{background:var(--sel);color:var(--ok)}
+.label{border-top:1px solid var(--line);padding-top:13px}#msg{margin-top:10px;font-size:13px;color:var(--sub)}
+summary{list-style:none;font-weight:700;padding:8px 0}summary::-webkit-details-marker{display:none}summary::after{content:'＋';color:var(--link);float:right}details[open] summary::after{content:'−'}
+details.box{padding:10px 17px;border-radius:17px}details[open]{padding-bottom:18px}details strong{color:var(--link)}
+ol{padding-left:20px}li{margin:10px 0}li::marker{font-weight:bold;color:var(--link)}
+.snack{background:#f3d9b8;color:#482718;padding:16px 18px}.snack b{font-size:24px}.snack svg{flex:0 0 60px}.snack p{font-size:13px;margin-top:4px}
+.group a{border-top:1px solid var(--line);padding:12px 0}.group b{color:var(--link)}.group small{margin-left:5px}
+footer{text-align:center;padding:12px}.back{color:var(--link)}[hidden]{display:none!important}
+@media(max-width:380px){.hero,.box{padding:16px}.hero h1{font-size:25px}.hero svg{top:12px}.grid{grid-template-columns:repeat(2,1fr)}.days{gap:3px}.snack svg{flex-basis:40px}}
+</style></head>
+<body><header><a id="back" href="../#today">‹ Тренировки</a><small>Паша · Неделя 1</small></header>
+<main id="food">
+<section class="hero"><svg aria-hidden="true" viewBox="0 0 160 160">
+<g transform="rotate(-14 84 80)"><ellipse cx="92" cy="85" rx="63" ry="62" fill="#6c201c"/><circle cx="87" cy="77" r="63" fill="#fff3d4"/><circle cx="87" cy="77" r="51" fill="#dfc9a3"/><circle cx="87" cy="77" r="49" fill="#f3dfb9"/>
+<path d="M56 39Q68 23 90 43L121 61Q135 90 110 107L80 119Q57 123 49 103L42 73Q29 53 56 39" fill="#b55a2f"/><path d="M55 44Q67 30 88 48L117 65Q130 89 106 102L78 113Q62 117 54 100L48 72Q36 55 55 44" fill="#e99743"/>
+<path d="M65 47Q102 40 104 66T92 107Q62 119 58 93T65 47" fill="#fffdf3"/><circle cx="82" cy="73" r="17" fill="#ec931c"/><circle cx="79" cy="69" r="12" fill="#ffbf3e"/><path d="M71 68q1-6 7-6" fill="none" stroke="#fff4b8" stroke-width="3" stroke-linecap="round"/>
+<path d="M107 110Q94 93 121 76Q133 94 107 110M107 110Q131 85 134 104Q124 120 107 110M105 110Q87 102 83 117Q98 125 105 110" fill="#4a693c"/>
+<circle cx="114" cy="45" r="12" fill="#cb452b"/><circle cx="114" cy="45" r="8" fill="#ff7747"/><path d="m108 41 6 4 5-6m-5 6-1 7" stroke="#ffd679" stroke-width="2" fill="none"/></g></svg>
+<div class="cap">Питание</div><h1>Паша, давай<br>считать КБЖУ</h1>
+<p>Ешь как обычно. Семь дней записывай еду и напитки, а вечером присылай мне скрин с итогом дня.</p></section>
+<section class="box"><div class="row"><h2>Отчёты за неделю</h2><small id="count"></small></div>
+<div class="days" id="days" aria-label="Дни недели"></div>
+<div class="label"><b id="day"></b><small>Итог из чата</small></div>
+<div class="grid"><label>Ккал<input id="v0" placeholder="—" type="text" inputmode="decimal" maxlength="7" autocomplete="off"></label><label>Белки, г<input id="v1" placeholder="—" type="text" inputmode="decimal" maxlength="7" autocomplete="off"></label><label>Жиры, г<input id="v2" placeholder="—" type="text" inputmode="decimal" maxlength="7" autocomplete="off"></label><label>Углеводы, г<input id="v3" placeholder="—" type="text" inputmode="decimal" maxlength="7" autocomplete="off"></label></div>
+<p class="sub" style="margin-bottom:12px">Цифры можно внести для себя. Отправь скрин тренеру в Telegram и отметь день здесь.</p>
+<button type="button" class="primary" id="sent"></button><p id="msg" role="status"></p></section>
+<a href="#treats" class="snack"><svg viewBox="0 0 70 76" aria-hidden="true"><g transform="rotate(14 35 38)"><path d="M19 36L36 74 52 36" fill="#c77739"/><path d="m24 43 15 16m-12-10 13-9m-8 22 14-14m-13-6 10 10" fill="none" stroke="#f4b859" stroke-width="2.5"/><path d="M14 37a21 21 0 1 1 42 0q1 10-10 6-4 9-12 2-8 5-11-3-7 4-9-5" fill="#bd3940"/><path d="M18 28q4-22 21-14t9 23q-6-4-10 1-6-7-12-1-8-2-8-9" fill="#ff8777"/><path d="M24 24l5 4m9-7 4 3m-9 5 1-3" stroke="#fff2cf" stroke-width="3" stroke-linecap="round"/></g></svg>
+<div style="flex:1"><h2>Сладкое и вкусное</h2><p>30 товаров на Ozon</p></div><b>→</b></a>
+<section class="box"><h2>Как считать по фото</h2><ol>
+<li>Измерь ладонь от основания до кончика среднего пальца. Запомни длину в сантиметрах.</li>
+<li>Сфотографируй тарелку рядом с ладонью. Если знаешь вес порции, укажи его. Для готового продукта добавь фото этикетки с КБЖУ.</li>
+<li>Напиши, что в блюде, как его готовили, добавляли ли масло или соус и сколько ты съел. В кафе попроси карту КБЖУ. Если забыл сфотографировать перекус, опиши его словами.</li>
+<li>Веди один чат в течение дня. Вечером попроси подвести итог и сделай скрин. По фото получается примерная оценка.</li></ol>
+<label for="prompt">Текст для чата</label>
+<textarea id="prompt" rows="7">Оцени КБЖУ моей порции по фото. Мой рост ___ см, длина ладони ___ см. В тарелке ___, приготовлено ___, добавил ___, съел ___. Если данных мало, уточни. Укажи примерный вес и КБЖУ, обнови итог за день.</textarea>
+<button id="copy" class="primary">Скопировать текст</button></section>
+<details class="box"><summary>Что записывать</summary>
+<p><strong>Учитывай</strong> все приёмы пищи, даже кусочек печенья, горсть орехов, пробу с чужой тарелки, масло, сиропы, сок, молоко, латте и сладкую газировку.</p>
+<p><strong>Можно пропустить</strong> зелень, соль, специи, пару огурцов или помидоров. Большую порцию салата внеси вместе с заправкой.</p></details>
+<details class="box"><summary>Из чего состоит рацион</summary>
+<p><strong>Белки.</strong> Яйца, мясо, птица, рыба, творог, молочные продукты.</p><p><strong>Жиры.</strong> Орехи, сыр, авокадо, жирная рыба и масла. Сыр удобно взвесить.</p>
+<p><strong>Углеводы.</strong> Гречка, овсянка, рис, макароны, цельнозерновой хлеб, бобовые.</p><p><strong>Клетчатка.</strong> Овощи, фрукты, зелень, цельные крупы, овсяные отруби.</p>
+<p><strong>К чаю.</strong> Зефир, пастила, мармелад или другая привычная сладость. Тоже записываем.</p></details>
+<p id="syncst" class="sub" role="status"></p></main>
+<main id="treats" hidden><section class="snack"><div><h1>Сладкое и вкусное</h1><p>30 ссылок на Ozon. Сверяй состав и КБЖУ с упаковкой.</p></div></section>
+<details class="box group"><summary>Мороженое <small>6</small></summary><a href="https://ozon.ru/t/pH8OgFL" rel="noreferrer noopener" target="_blank">Мороженое №1<b>↗</b></a><a href="https://ozon.ru/t/dw1irAI" rel="noreferrer noopener" target="_blank">Мороженое №2<b>↗</b></a><a href="https://ozon.ru/t/yekPqQ4" rel="noreferrer noopener" target="_blank">Мороженое №3<b>↗</b></a><a href="https://ozon.ru/t/3Q716TH" rel="noreferrer noopener" target="_blank">Мороженое №4<b>↗</b></a><a href="https://ozon.ru/t/dw1ir1o" rel="noreferrer noopener" target="_blank">Мороженое №5<b>↗</b></a><a href="https://ozon.ru/t/HqMyTdX" rel="noreferrer noopener" target="_blank">Мороженое №6<b>↗</b></a></details>
+<details class="box group"><summary>Мармелад и десерты <small>7</small></summary><a href="https://ozon.ru/t/Ns0xNLI" rel="noreferrer noopener" target="_blank">Мармелад №1<b>↗</b></a><a href="https://ozon.ru/t/GAI00Fc" rel="noreferrer noopener" target="_blank">Мармелад №2<b>↗</b></a><a href="https://ozon.ru/t/1fNAGvK" rel="noreferrer noopener" target="_blank">Мармелад №3<b>↗</b></a><a href="https://ozon.ru/t/ivcBfhl" rel="noreferrer noopener" target="_blank">Зефир №1<b>↗</b></a><a href="https://ozon.ru/t/9oiEwVC" rel="noreferrer noopener" target="_blank">Зефир №2<b>↗</b></a><a href="https://ozon.ru/t/zLy4z2e" rel="noreferrer noopener" target="_blank">Желе<b>↗</b></a><a href="https://ozon.ru/t/RhQwRka" rel="noreferrer noopener" target="_blank">Пудинг<b>↗</b></a></details>
+<details class="box group"><summary>Выпечка <small>9</small></summary><a href="https://ozon.ru/t/l1oGokK" rel="noreferrer noopener" target="_blank">Пирожное «Картошка»<b>↗</b></a><a href="https://ozon.ru/t/3Q71PVV" rel="noreferrer noopener" target="_blank">Пряники №1<b>↗</b></a><a href="https://ozon.ru/t/MnCk2p1" rel="noreferrer noopener" target="_blank">Пряники №2<b>↗</b></a><a href="https://ozon.ru/t/GAIsdAJ" rel="noreferrer noopener" target="_blank">Пряники №3<b>↗</b></a><a href="https://ozon.ru/t/zLy4bcL" rel="noreferrer noopener" target="_blank">Пряники №4<b>↗</b></a><a href="https://ozon.ru/t/hiWE6oJ" rel="noreferrer noopener" target="_blank">Пирог с малиной<b>↗</b></a><a href="https://ozon.ru/t/5DqLgKo" rel="noreferrer noopener" target="_blank">Пирог с лимоном<b>↗</b></a><a href="https://ozon.ru/t/V2T5cCU" rel="noreferrer noopener" target="_blank">Пирог<b>↗</b></a><a href="https://ozon.ru/t/v0FYwfG" rel="noreferrer noopener" target="_blank">Пирожок с капустой<b>↗</b></a></details>
+<details class="box group"><summary>Пицца <small>4</small></summary><a href="https://ozon.ru/t/oNsG7Mh" rel="noreferrer noopener" target="_blank">Пицца №1 · 30г жира<b>↗</b></a><a href="https://ozon.ru/t/TOy8q2s" rel="noreferrer noopener" target="_blank">Пицца №2 · 23г жира<b>↗</b></a><a href="https://ozon.ru/t/9oN736v" rel="noreferrer noopener" target="_blank">Пицца №3 · 32г жира<b>↗</b></a><a href="https://ozon.ru/t/7GAivWs" rel="noreferrer noopener" target="_blank">Пицца №4 · 32г жира<b>↗</b></a></details>
+<details class="box group"><summary>Соусы и джемы <small>4</small></summary><a href="https://www.ozon.ru/product/nizkokaloriynyy-dzhem-bez-sahara-mr-djemius-zero-vishnya-270gr-278171700/?at=1pek1Q7BZN0We34vzuwCzcKlhgVFiCup&amp;abt_att=1&amp;origin_referer=www.ozon.ru&amp;captchaDone=true&amp;sh=tpBEtXlF_Q" rel="noreferrer noopener" target="_blank">Вишнёвый джем<b>↗</b></a><a href="https://www.ozon.ru/product/nizkokaloriynyy-dzhem-bez-sahara-mr-djemius-zero-abrikos-270gr-278176335/?at=1pek1MhuCY_ScE_LGtGnKZKKEwALBLCm&amp;sh=tpBEtYJpzA" rel="noreferrer noopener" target="_blank">Абрикосовый джем<b>↗</b></a><a href="https://www.ozon.ru/product/sirop-topping-bez-sahara-karamel-nol-gramm-330g-nizkokaloriynyy-topping-dlya-morozhennogo-vypechki-227550749/?at=1pek1UTQoZsXL59Phg1exHwmwx2wPKtX&amp;sh=tpBEtXlF_Q" rel="noreferrer noopener" target="_blank">Карамельный соус<b>↗</b></a><a href="https://www.ozon.ru/product/sous-mayoneznyy-nizkokaloriynyy-provansalskiy-mr-djemius-zero-270gr-226308311/?at=1pek1Q309wsiHC1Xay_vrs7NhYlk80iI&amp;sh=tpBEtYJpzA" rel="noreferrer noopener" target="_blank">Майонез<b>↗</b></a></details>
+<a class="back" href="#food">‹ Вернуться к дневнику</a></main>
+<footer>энди в городе</footer>
+<script src="../bridge.js"></script><script>
+const $=id=>document.getElementById(id), key='andy-food:pasha:1';
+let data=Array.from({length:7},()=>({values:['','','',''],sent:false})),theme;
+try{data=JSON.parse(localStorage.getItem(key))||data;theme=localStorage.getItem('andy-theme:pasha')}catch{}
+document.documentElement.classList.toggle('dark',theme==='dark'||(theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches));
+let day=Math.max(0,data.findIndex(d=>!d.sent));
+const bridge=diaryBridge('food',()=>({data}),saved=>{data=saved;localStorage.setItem(key,JSON.stringify(data));paint()},()=>data.every(d=>!d.sent&&!d.values.some(Boolean)));
+$('syncst').textContent=bridge.status();
+function save(){try{localStorage.setItem(key,JSON.stringify(data));bridge.change();$('msg').textContent='Сохранено на устройстве'}catch{$('msg').textContent='Не удалось сохранить. Проверь доступ к памяти.'}}
+function paint(){
+ $('days').innerHTML=data.map((d,i)=>'<button aria-pressed="'+(i===day)+'" aria-label="День '+(i+1)+(d.sent?', скрин отправлен':'')+'" class="'+(d.sent?'done':'')+'">'+(i+1)+'<span>'+(d.sent?'✓':'·')+'</span></button>').join('');
+ [...$('days').children].forEach((b,i)=>b.onclick=()=>{day=i;paint()});
+ $('count').textContent=data.filter(d=>d.sent).length+' из 7';$('day').textContent='День '+(day+1);
+ data[day].values.forEach((v,i)=>$('v'+i).value=v);
+ $('sent').textContent=data[day].sent?'✓ Скрин отправлен · отменить':'Отметить отправку скрина';
+ $('sent').setAttribute('aria-pressed',String(data[day].sent));$('msg').textContent='';
+}
+$('sent').onclick=()=>{data[day].sent=!data[day].sent;paint();save()};
+for(let i=0;i<4;i++)$('v'+i).oninput=e=>{let v=e.target.value.replace('.',',');if(!/^\d{0,5}(,\d{0,2})?$/.test(v)){e.target.value=data[day].values[i];return}data[day].values[i]=v;save()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('prompt').value);$('copy').textContent='Скопировано'}catch{$('prompt').select();$('copy').textContent='Выделено · скопируй вручную'}};
+function page(){const show=location.hash==='#treats';$('food').hidden=show;$('treats').hidden=!show;$('back').href=show?'#food':'../#today';$('back').textContent=show?'‹ Питание':'‹ Тренировки';window.scrollTo(0,0)}
+addEventListener('hashchange',page);paint();page();
+</script></body></html>
