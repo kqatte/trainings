@@ -1,4 +1,4 @@
-const cacheName='andy-pasha-v1';
+const cacheName='andy-pasha-v2';
 const files=['./','index.html','program.js','bridge.js','nutrition/','nutrition/index.html','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('andy-pasha-')&&k!==cacheName).map(k=>caches.delete(k))))));

@@ -210,8 +210,8 @@ nav.tabs a.on{color:var(--acct);background:var(--fill)}
 <a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm0 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>Сегодня</a>
 <a href="#program" data-t="program"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>Программа</a>
 <a href="#progress" data-t="progress"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="9.5" y="7" width="5" height="14" rx="2"/><rect x="16" y="3" width="5" height="18" rx="2"/></svg>Прогресс</a>
-<a href="#profile" data-t="profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 20.2C4.3 15.9 7.8 13.5 12 13.5s7.7 2.4 8.5 6.7c.1.5-.3.8-.8.8H4.3c-.5 0-.9-.3-.8-.8Z"/></svg>Профиль</a>
 <a href="./nutrition/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 3c-3 3-4 7-3 10h4M19 3v18"/></svg>Питание</a>
+<a href="#profile" data-t="profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 20.2C4.3 15.9 7.8 13.5 12 13.5s7.7 2.4 8.5 6.7c.1.5-.3.8-.8.8H4.3c-.5 0-.9-.3-.8-.8Z"/></svg>Профиль</a>
 </nav>
 <div class="sheet" id="sheet" aria-hidden="true">
   <div class="dim" data-close></div>
@@ -240,8 +240,8 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const num = v => String(v).replace('.', ',');
 const KEY = 'andy-log:' + C.id, PKEY = 'andy-photo:' + C.id, TKEY = 'andy-theme:pasha';
 let log = {s:{}, c:{}, f:{}, x:{}, fin:{}, end:{}, rep:{}, body:{}, wt:[]};
-try { log = Object.assign(log, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
-const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(log)); return true; } catch (e) { toast("Не удалось сохранить. Скопируй отчёт и проверь память устройства."); return false; } };
+try { log = Object.assign(log, JSON.parse(localStorage.getItem(KEY)) || {}); for (const f of Object.values(log.f || {})) if (f.knee === 'Вс\u0451 хорошо') f.knee='Все хорошо'; } catch (e) {}
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(log)); return true; } catch (e) { toast("Не удалось сохранить. Скопируй отчет и проверь память устройства."); return false; } };
 const save = () => { if (saveLocal()) bridge.change(); };
 log.end = log.end || {}; log.rep = log.rep || {};
 let photo = ''; try { photo = localStorage.getItem(PKEY) || ''; } catch (e) {}
@@ -440,22 +440,22 @@ function vToday() {
     <div class="top"><span class="sub">${esc(fmtDate(new Date(), {weekday: 'long', day: 'numeric', month: 'long'}))}</span>
       <div style="display:flex;gap:8px"><button class="ib" data-theme-toggle aria-label="${isDark() ? 'Светлая тема' : 'Темная тема'}">${isDark() ? I.sun : I.moon}</button><a class="av" href="#profile" aria-label="Профиль">${avatar()}</a></div></div>
     <div><h1 class="hname">Привет, ${esc(C.name)}!</h1></div>
-    <p><b style="font-weight:600">Неделя ${w.n} из ${W.length}</b> <span class="sub">· программа выполнена на ${pctTxt(progPct)}</span></p>
+    <p><b style="font-weight:600">Неделя ${w.n} из ${W.length}</b> <span class="sub">программа выполнена на ${pctTxt(progPct)}</span></p>
   </div>
   ${doneToday ? (() => { const [x, y] = doneToday; return `<section class="st"><h2>Сегодня сделано</h2>
-    <div class="card"><div class="row"><div><h3>${esc(dayName(y))}</h3><p class="sub">Неделя ${x.n} · день ${y.n} · 100%</p></div><span class="ck on">${I.ck}</span></div>
+    <div class="card"><div class="row"><div><h3>${esc(dayName(y))}</h3><p class="sub">Неделя ${x.n}, день ${y.n} · 100%</p></div><span class="ck on">${I.ck}</span></div>
     <button class="btn w acc" style="margin-top:14px" data-report="${x.n}:${y.n}">Отправить отчет тренеру</button></div></section>`; })() : ''}
   <section class="st"><h2>${head}</h2>
     <div class="hero">
       <p class="big">${esc(dayName(d))}</p>
-      <p style="margin-top:6px;opacity:.85">Неделя ${w.n} · день ${d.n} · ${items.length} ${plural(items.length, 'упражнение', 'упражнения', 'упражнений')} ·&nbsp;≈&nbsp;${minutes(d)}&nbsp;мин</p>
+      <p style="margin-top:6px;opacity:.85">Неделя ${w.n}, день ${d.n} · ${items.length} ${plural(items.length, 'упражнение', 'упражнения', 'упражнений')} ·&nbsp;≈&nbsp;${minutes(d)}&nbsp;мин</p>
       ${st.done ? `<div class="bar"><b style="width:${pctTxt(st.pct)}"></b></div><p style="margin-top:6px;font-size:.875rem">Выполнено ${pctTxt(st.pct)}</p>` : ''}
       <ol>${items.map(x => `<li>${esc(x.name)}</li>`).join('')}</ol>
       ${news.length ? `<div class="new"><p style="opacity:.85;margin-bottom:4px">Что нового по сравнению с прошлой неделей</p><ul style="margin:0;padding-left:1.1em">${news.map(n => `<li style="display:list-item;border:0;padding:2px 0">${n}</li>`).join('')}</ul></div>` : ''}
       <a class="btn w" href="#t-w${w.n}-d${d.n}">${st.done ? 'Продолжить' : 'Начать'}</a>
     </div>
   </section>
-  <a class="card" href="./nutrition/"><div class="row"><div><p class="cap">Питание · неделя 1</p><h3>Учимся считать КБЖУ</h3></div>${I.chev}</div></a>
+  <a class="card" href="./nutrition/"><div class="row"><div><p class="cap">Питание — неделя 1</p><h3>Учимся считать КБЖУ</h3></div>${I.chev}</div></a>
   ${P.coach.note ? `<section class="card note-card"><span class="av" style="background:var(--acc);color:var(--on-acc)">${esc(P.coach.name[0])}</span><div><p class="cap">${esc(P.coach.name)} · заметка на неделю</p><p style="margin-top:4px">${esc(P.coach.note)}</p></div></section>` : ''}
   ${ws.due || pay.days <= 3 ? `<section class="st">
     ${ws.due ? `<a class="card remind" href="#profile"><span class="ic">${I.scale}</span><span style="flex:1"><b style="font-weight:600">${ws.first ? 'Запиши свой вес' : 'Пора взвеситься'}</b><br><span class="sub">${ws.first ? 'Дальше напомню раз в две недели' : `Последний раз ${ws.since} ${plural(ws.since, 'день', 'дня', 'дней')} назад`}</span></span><span class="chev">${I.chev}</span></a>` : ''}
@@ -481,7 +481,7 @@ const curWeek = () => W[W.length - 1];
 function vProgram() {
   const cur = curWeek(), w = week || cur;
   return `<div class="st fade"><h1 style="margin:8px 0 10px">Программа</h1>
-  <div class="strip wstrip" id="wstrip" role="tablist" aria-label="Недели">${weekOrder().map(x => `<button class="chip ${x === w ? 'on' : ''} ${x === cur ? 'now' : ''}" data-week="${x.n}" role="tab" aria-selected="${x === w}"><b>Неделя ${x.n}</b><small>${x === cur ? 'сейчас · ' : ''}${pctTxt(weekStat(x))}</small></button>`).join('')}</div>
+  <div class="strip wstrip" id="wstrip" role="tablist" aria-label="Недели">${weekOrder().map(x => `<button class="chip ${x === w ? 'on' : ''} ${x === cur ? 'now' : ''}" data-week="${x.n}" role="tab" aria-selected="${x === w}"><b>Неделя ${x.n}</b><small>${x === cur ? 'сейчас ' : ''}${pctTxt(weekStat(x))}</small></button>`).join('')}</div>
   <div id="wdays" class="st">${daysHtml(w)}</div>
   </div>`;
 }
@@ -499,7 +499,7 @@ function vDay(wn, dn, from) {
   const backHref = from === 'today' ? '#today' : '#program', backTxt = from === 'today' ? 'Сегодня' : 'Программа';
   const st = dayStat(w, d), dk = did(w.n, d.n), f = log.f[dk] || {};
   const nav = `<div class="nav" id="nav"><button class="back" data-go="${backHref}">${I.back}${backTxt}</button><span class="t">${esc(dayName(d))}</span><span class="p" id="navp">${d.kind === 'gym' ? pctTxt(st.pct) : ''}</span></div>`;
-  const title = `<div id="ltitle" style="padding-top:8px"><p class="sub">Неделя ${w.n} · день ${d.n}</p><h1 style="margin-top:4px">${esc(dayName(d))}</h1></div>`;
+  const title = `<div id="ltitle" style="padding-top:8px"><p class="sub">Неделя ${w.n}, день ${d.n}</p><h1 style="margin-top:4px">${esc(dayName(d))}</h1></div>`;
   if (d.kind !== 'gym') return `${nav}<div class="st fade">${title}<section class="card"><p>${esc(d.text)}</p></section></div>`;
   let n = 0, firstCardio = true;
   const items = d.items.map((it, i) => {
@@ -534,10 +534,10 @@ function vDay(wn, dn, from) {
     </section>`;
   }).join('');
   return `${nav}<div class="st fade">${title}
-  <div class="card"><h3>Перед началом</h3><p class="sub">Нагрузку на ноги сначала согласуй с врачом или реабилитологом. Если колено болит, появился отёк или оно подкашивается, пропусти упражнения на ноги и обратись к специалисту. При боли остановись.</p><p style="margin-top:8px">Гантели указаны на одну руку. В жиме платформы записывай вес блинов с одной стороны.</p></div>
+  <div class="card"><h3>Перед началом</h3><p class="sub">Нагрузку на ноги сначала согласуй с врачом или реабилитологом. Если колено болит, появился отек или оно подкашивается, пропусти упражнения на ноги и обратись к специалисту. При боли остановись.</p><p style="margin-top:8px">Гантели указаны на одну руку. В жиме платформы записывай вес блинов с одной стороны.</p></div>
   ${items}
   <section class="card st"><h3>Как колено после тренировки?</h3>
-  <div class="seg" role="group" aria-label="Колено">${['Всё хорошо','Ноет','Болит'].map(v=>`<button data-knee="${v}" class="${f.knee===v?'on':''}" aria-pressed="${f.knee===v}">${v}</button>`).join('')}</div>
+  <div class="seg" role="group" aria-label="Колено">${['Все хорошо','Ноет','Болит'].map(v=>`<button data-knee="${v}" class="${f.knee===v?'on':''}" aria-pressed="${f.knee===v}">${v}</button>`).join('')}</div>
   <textarea data-follow="${dk}" placeholder="Как колено на следующий день? Можно дописать позже" aria-label="Колено на следующий день">${esc(f.follow||'')}</textarea></section>
   <section class="card st"><h3>Как прошла тренировка?</h3>
     <div class="seg" role="group" aria-label="Ощущения">${['Легко', 'Нормально', 'Тяжело'].map(x => `<button data-feel="${x}" class="${f.feel === x ? 'on' : ''}" aria-pressed="${f.feel === x}">${x}</button>`).join('')}</div>
