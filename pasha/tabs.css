@@ -1,0 +1,8 @@
+html{font-size:106.25%;-webkit-text-size-adjust:100%}
+@supports (font:-apple-system-body){html{font:-apple-system-body}}
+nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;max-width:440px;margin:0 auto;height:var(--tabh);border-radius:31px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:26px;font-size:.6875rem;font-weight:600;color:var(--mute);text-decoration:none}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--acct);background:var(--fill)}
+nav.tabs a{min-width:0;white-space:nowrap;font-family:"Tilda Sans",Manrope,system-ui,-apple-system,sans-serif;line-height:1.45}
+@media(max-width:360px){nav.tabs a{font-size:.61rem}}

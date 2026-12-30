@@ -177,10 +177,6 @@ textarea{width:100%;min-height:72px;border-radius:12px;border:1.5px solid var(--
 .wl button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:1rem}
 .brand{font-family:var(--fs);font-size:1.5rem;color:var(--acct);text-align:center}
 /* вкладки */
-nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;max-width:440px;margin:0 auto;height:var(--tabh);border-radius:31px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:26px;font-size:.6875rem;font-weight:600;color:var(--mute);text-decoration:none}
-nav.tabs svg{width:24px;height:24px}
-nav.tabs a.on{color:var(--acct);background:var(--fill)}
 /* нижняя панель */
 .sheet{position:fixed;inset:0;z-index:9;display:none}
 .sheet.open{display:block}
@@ -203,7 +199,7 @@ nav.tabs a.on{color:var(--acct);background:var(--fill)}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}.sheet .pnl,.toast,.nav,.nav .t{transition:none}}
 @media (max-width:360px){.tg{grid-template-columns:minmax(0,1fr) 58px 48px 44px;column-gap:8px}.hname{font-size:2rem}}
 </style>
-<style>@media(max-width:360px){nav.tabs a{font-size:.61rem}}nav.tabs a{white-space:nowrap;min-width:0}</style></head>
+<link rel="stylesheet" href="tabs.css"></head>
 <body>
 <main id="app"></main>
 <nav class="tabs" aria-label="Разделы">
