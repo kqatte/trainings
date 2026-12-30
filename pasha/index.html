@@ -199,14 +199,17 @@ textarea{width:100%;min-height:72px;border-radius:12px;border:1.5px solid var(--
 @media (prefers-reduced-motion:reduce){.fade{animation:none}.sheet .pnl,.toast,.nav,.nav .t{transition:none}}
 @media (max-width:360px){.tg{grid-template-columns:minmax(0,1fr) 58px 48px 44px;column-gap:8px}.hname{font-size:2rem}}
 </style>
-<link rel="stylesheet" href="tabs.css"></head>
+<link rel="stylesheet" href="tabs.css"><style>
+main.nutrition-view{padding:0;max-width:none;position:fixed;inset:0}
+.nutrition-view iframe{display:block;width:100%;height:100%;border:0}
+</style></head>
 <body>
 <main id="app"></main>
 <nav class="tabs" aria-label="Разделы">
 <a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm0 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>Сегодня</a>
 <a href="#program" data-t="program"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>Программа</a>
 <a href="#progress" data-t="progress"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="9.5" y="7" width="5" height="14" rx="2"/><rect x="16" y="3" width="5" height="18" rx="2"/></svg>Прогресс</a>
-<a href="./nutrition/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 3c-3 3-4 7-3 10h4M19 3v18"/></svg>Питание</a>
+<a href="#nutrition" data-t="nutrition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 3c-3 3-4 7-3 10h4M19 3v18"/></svg>Питание</a>
 <a href="#profile" data-t="profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 20.2C4.3 15.9 7.8 13.5 12 13.5s7.7 2.4 8.5 6.7c.1.5-.3.8-.8.8H4.3c-.5 0-.9-.3-.8-.8Z"/></svg>Профиль</a>
 </nav>
 <div class="sheet" id="sheet" aria-hidden="true">
@@ -451,7 +454,7 @@ function vToday() {
       <a class="btn w" href="#t-w${w.n}-d${d.n}">${st.done ? 'Продолжить' : 'Начать'}</a>
     </div>
   </section>
-  <a class="card" href="./nutrition/"><div class="row"><div><p class="cap">Питание — неделя 1</p><h3>Учимся считать КБЖУ</h3></div>${I.chev}</div></a>
+  <a class="card" href="#nutrition"><div class="row"><div><p class="cap">Питание — неделя 1</p><h3>Учимся считать КБЖУ</h3></div>${I.chev}</div></a>
   ${P.coach.note ? `<section class="card note-card"><span class="av" style="background:var(--acc);color:var(--on-acc)">${esc(P.coach.name[0])}</span><div><p class="cap">${esc(P.coach.name)} · заметка на неделю</p><p style="margin-top:4px">${esc(P.coach.note)}</p></div></section>` : ''}
   ${ws.due || pay.days <= 3 ? `<section class="st">
     ${ws.due ? `<a class="card remind" href="#profile"><span class="ic">${I.scale}</span><span style="flex:1"><b style="font-weight:600">${ws.first ? 'Запиши свой вес' : 'Пора взвеситься'}</b><br><span class="sub">${ws.first ? 'Дальше напомню раз в две недели' : `Последний раз ${ws.since} ${plural(ws.since, 'день', 'дня', 'дней')} назад`}</span></span><span class="chev">${I.chev}</span></a>` : ''}
@@ -724,11 +727,16 @@ function mountStrip() {
 let navObs = null;
 function route() {
   const h = location.hash.slice(1) || 'today', m = h.match(/^(t-)?w(\d+)-d(\d+)$/);
-  const tab = m ? (m[1] ? 'today' : 'program') : (['today', 'program', 'progress', 'profile'].includes(h) ? h : 'today');
+  const tab = (h === 'nutrition' || h === 'treats') ? 'nutrition' : m ? (m[1] ? 'today' : 'program') : (['today', 'program', 'progress', 'profile'].includes(h) ? h : 'today');
   charts.clear();
   const app = $('#app');
   app.className = m ? 'day withbar' : '';
-  app.innerHTML = m ? vDay(+m[2], +m[3], m[1] ? 'today' : 'program') : ({today: vToday, program: vProgram, progress: vProgress, profile: vProfile}[tab])();
+  if (tab === 'nutrition') {
+    app.className = 'nutrition-view';
+    if (!app.querySelector('iframe')) {
+      app.innerHTML = '<iframe title="Питание" src="./nutrition/"></iframe>';
+    }
+  } else app.innerHTML = m ? vDay(+m[2], +m[3], m[1] ? 'today' : 'program') : ({today: vToday, program: vProgram, progress: vProgress, profile: vProfile}[tab])();
   if (!m || !$('.abar')) app.classList.remove('withbar');
   document.querySelectorAll('nav.tabs a').forEach(a => { const on = a.dataset.t === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   mountCharts();
