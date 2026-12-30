@@ -454,7 +454,7 @@ function vToday() {
       <a class="btn w" href="#t-w${w.n}-d${d.n}">${st.done ? 'Продолжить' : 'Начать'}</a>
     </div>
   </section>
-  <a class="card" href="#nutrition"><div class="row"><div><p class="cap">Питание — неделя 1</p><h3>Учимся считать КБЖУ</h3></div>${I.chev}</div></a>
+  <a class="card" href="#nutrition"><div class="row"><div><p class="cap">Питание — неделя ${curWeek().n}</p><h3>Дневник КБЖУ</h3></div>${I.chev}</div></a>
   ${P.coach.note ? `<section class="card note-card"><span class="av" style="background:var(--acc);color:var(--on-acc)">${esc(P.coach.name[0])}</span><div><p class="cap">${esc(P.coach.name)} · заметка на неделю</p><p style="margin-top:4px">${esc(P.coach.note)}</p></div></section>` : ''}
   ${ws.due || pay.days <= 3 ? `<section class="st">
     ${ws.due ? `<a class="card remind" href="#profile"><span class="ic">${I.scale}</span><span style="flex:1"><b style="font-weight:600">${ws.first ? 'Запиши свой вес' : 'Пора взвеситься'}</b><br><span class="sub">${ws.first ? 'Дальше напомню раз в две недели' : `Последний раз ${ws.since} ${plural(ws.since, 'день', 'дня', 'дней')} назад`}</span></span><span class="chev">${I.chev}</span></a>` : ''}

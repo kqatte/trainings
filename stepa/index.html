@@ -180,10 +180,6 @@ textarea{width:100%;min-height:72px;border-radius:12px;border:1.5px solid var(--
 .wl button{border:0;background:none;color:var(--mute);min-height:36px;min-width:36px;font-size:1rem}
 .brand{font-family:var(--fs);font-size:1.5rem;color:var(--acct);text-align:center}
 /* вкладки */
-nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;max-width:440px;margin:0 auto;height:var(--tabh);border-radius:31px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:26px;font-size:.6875rem;font-weight:600;color:var(--mute);text-decoration:none}
-nav.tabs svg{width:24px;height:24px}
-nav.tabs a.on{color:var(--acct);background:var(--fill)}
 /* нижняя панель */
 .sheet{position:fixed;inset:0;z-index:9;display:none}
 .sheet.open{display:block}
@@ -206,13 +202,17 @@ nav.tabs a.on{color:var(--acct);background:var(--fill)}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}.sheet .pnl,.toast,.nav,.nav .t{transition:none}}
 @media (max-width:360px){.tg{grid-template-columns:minmax(0,1fr) 58px 48px 44px;column-gap:8px}.hname{font-size:2rem}}
 </style>
-</head>
+<link rel="stylesheet" href="../pasha/tabs.css"><style>
+main.nutrition-view{padding:0;max-width:none;position:fixed;inset:0}
+.nutrition-view iframe{display:block;width:100%;height:100%;border:0}
+</style></head>
 <body>
 <main id="app"></main>
 <nav class="tabs" aria-label="Разделы">
 <a href="#today" data-t="today"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm0 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>Сегодня</a>
 <a href="#program" data-t="program"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>Программа</a>
 <a href="#progress" data-t="progress"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="9.5" y="7" width="5" height="14" rx="2"/><rect x="16" y="3" width="5" height="18" rx="2"/></svg>Прогресс</a>
+<a href="#nutrition" data-t="nutrition"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v7a3 3 0 0 0 6 0V3M8 3v18M18 3c-3 3-4 7-3 10h4M19 3v18"/></svg>Питание</a>
 <a href="#profile" data-t="profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 20.2C4.3 15.9 7.8 13.5 12 13.5s7.7 2.4 8.5 6.7c.1.5-.3.8-.8.8H4.3c-.5 0-.9-.3-.8-.8Z"/></svg>Профиль</a>
 </nav>
 <div class="sheet" id="sheet" aria-hidden="true">
@@ -729,11 +729,16 @@ function mountStrip() {
 let navObs = null;
 function route() {
   const h = location.hash.slice(1) || 'today', m = h.match(/^(t-)?w(\d+)-d(\d+)$/);
-  const tab = m ? (m[1] ? 'today' : 'program') : (['today', 'program', 'progress', 'profile'].includes(h) ? h : 'today');
+  const tab = (h === 'nutrition' || h === 'treats') ? 'nutrition' : m ? (m[1] ? 'today' : 'program') : (['today', 'program', 'progress', 'profile'].includes(h) ? h : 'today');
   charts.clear();
   const app = $('#app');
   app.className = m ? 'day withbar' : '';
-  app.innerHTML = m ? vDay(+m[2], +m[3], m[1] ? 'today' : 'program') : ({today: vToday, program: vProgram, progress: vProgress, profile: vProfile}[tab])();
+  if (tab === 'nutrition') {
+    app.className = 'nutrition-view';
+    if (!app.querySelector('iframe')) {
+      app.innerHTML = '<iframe title="Питание" src="./nutrition/"></iframe>';
+    }
+  } else app.innerHTML = m ? vDay(+m[2], +m[3], m[1] ? 'today' : 'program') : ({today: vToday, program: vProgram, progress: vProgress, profile: vProfile}[tab])();
   if (!m || !$('.abar')) app.classList.remove('withbar');
   document.querySelectorAll('nav.tabs a').forEach(a => { const on = a.dataset.t === tab; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   mountCharts();
@@ -846,6 +851,12 @@ function diaryRows() {
     if (f && (f.feel || f.note)) rows.push([w.n, d.n, dayName(d), 'Как прошла тренировка', '', '', '', '', '', [f.feel, f.note].filter(Boolean).join('. ')]);
     const ct = log.end[dk]; if (ct) rows.push([w.n, d.n, dayName(d), 'Тренировка завершена', '', '', '', '', '✓', new Date(ct).toLocaleString('ru-RU', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}) + (log.rep[dk] >= ct ? ' · отчет в Telegram отправлен' : ' · отчет в Telegram не отправлен')]);
   }));
+  for (const [wn, days] of Object.entries(log.nutrition || {})) {
+    for (const [dn, values] of Object.entries(days)) {
+      const [cal, protein, fat, carbs] = values;
+      rows.push([+wn,+dn,'Питание','КБЖУ','','','','','✓',cal+' ккал · Б '+protein+' г · Ж '+fat+' г · У '+carbs+' г']);
+    }
+  }
   return rows;
 }
 let syncT = 0;
@@ -855,17 +866,37 @@ function pushNow() {
   const {syncDirty, syncedAt, ...data} = log;
   const body = JSON.stringify({id: C.id, token: C.token, log: data, rows: diaryRows(), sentAt: new Date().toLocaleString('ru-RU'),
     profile: {h: log.body?.h || '', age: log.body?.age || '', weights: [...log.wt].sort((a, b) => a.d.localeCompare(b.d))}});
-  fetch(SURL, {method: 'POST', mode: 'no-cors', keepalive: new Blob([body]).size < 60000, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body})
-    .then(() => { log.syncDirty = false; log.syncedAt = Date.now(); saveLocal(); updSync(); })
+  return fetch(SURL, {method: 'POST', mode: 'no-cors', keepalive: new Blob([body]).size < 60000, headers: {'Content-Type': 'text/plain;charset=utf-8'}, body})
+    .then(() => { log.syncDirty = false; log.syncedAt = Date.now(); saveLocal(); updSync(); return true; })
     .catch(() => { log.syncDirty = true; saveLocal(); updSync(); });
 }
 function schedulePush() { if (!canSync()) return; log.syncDirty = true; saveLocal(); clearTimeout(syncT); syncT = setTimeout(pushNow, 3000); }
-const emptyLocal = () => !Object.keys(log.s).length && !Object.keys(log.c).length && !Object.keys(log.x).length && !Object.keys(log.f).length && !log.wt.length && !Object.keys(log.body || {}).length;
+window.foodSync = {
+  connected: canSync,
+  ready: () => restoreDiary,
+  read: () => log.nutrition?.[curWeek().n] || {},
+  async submit(week, days) {
+    if (!canSync()) return false;
+    if (await restoreDiary === false) return false;
+    if (week !== curWeek().n) return false;
+    const meals = (log.nutrition ||= {});
+    Object.assign(meals[week] ||= {}, days);
+    log.syncDirty = true;
+    saveLocal();
+    if (!(await pushNow())) return false;
+    const r = await fetch(SURL+'?id='+encodeURIComponent(C.id)+'&token='+encodeURIComponent(C.token), {cache:'no-store'});
+    const saved = await r.json();
+    return saved.ok && Object.entries(days).every(([day,values]) =>
+      JSON.stringify(saved.log?.nutrition?.[week]?.[day]) === JSON.stringify(values));
+  }
+};
+let restoreDiary = Promise.resolve();
+const emptyLocal = () => !Object.keys(log.nutrition || {}).length && !Object.keys(log.s).length && !Object.keys(log.c).length && !Object.keys(log.x).length && !Object.keys(log.f).length && !log.wt.length && !Object.keys(log.body || {}).length;
 if (canSync()) {
   if (emptyLocal()) {
-    fetch(`${SURL}?id=${encodeURIComponent(C.id)}&token=${encodeURIComponent(C.token)}`).then(r => r.json()).then(j => {
-      if (j.ok && j.log && emptyLocal()) { log = Object.assign({s:{}, c:{}, f:{}, x:{}, fin:{}, end:{}, rep:{}, body:{}, wt:[]}, j.log); log.syncedAt = Date.now(); saveLocal(); rerender(); toast('Твои отметки восстановлены'); }
-    }).catch(() => {});
+    restoreDiary = fetch(`${SURL}?id=${encodeURIComponent(C.id)}&token=${encodeURIComponent(C.token)}`).then(r => r.json()).then(j => {
+      if (j.ok && j.log && emptyLocal()) { log = Object.assign({s:{}, c:{}, f:{}, x:{}, fin:{}, end:{}, rep:{}, body:{}, wt:[]}, j.log); log.syncedAt = Date.now(); saveLocal(); rerender(); toast('Твои отметки восстановлены'); } return !!j.ok;
+    }).catch(() => false);
   } else if (log.syncDirty) pushNow();
   addEventListener('online', () => { if (log.syncDirty) pushNow(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && syncT) pushNow(); });
