@@ -49,9 +49,18 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .group a small{margin:0;color:var(--sub)}
 .group a img{flex:none;width:clamp(72px,23vw,100px);height:auto;aspect-ratio:1;object-fit:contain;background:white;border-radius:12px}
 .group a b{margin-left:auto}
+.targets h2{font-size:21px}
+.targets h3{font:700 14px/1.35 Manrope,system-ui,sans-serif;margin:14px 0 0}
+.targets dl{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.25fr;gap:4px;text-align:center;margin:12px 0 0;font-variant-numeric:tabular-nums}
+.targets dl div{display:flex;flex-direction:column-reverse;gap:3px}
+.targets dt,.targets p{font-size:12px;color:var(--sub)}
+.targets dd{margin:0;color:var(--link);font-size:clamp(15px,4.6vw,20px);font-weight:700;line-height:1.3}
+.targets p{margin:12px 0 0}
+@media(max-width:365px){.targets dl{grid-template-columns:1fr 1fr;row-gap:10px}}
 </style></head>
 <body>
 <main id="food">
+<section class="box targets"><h2>Норма КБЖУ на день</h2><dl><div><dt>ккал</dt><dd>2600</dd></div><div><dt>Белки, г</dt><dd>160</dd></div><div><dt>Жиры, г</dt><dd>71</dd></div><div><dt>Углеводы, г</dt><dd>330</dd></div></dl></section>
 
 <a class="box row" href="https://t.me/andypopoff_calculate_bot" target="_blank" rel="noopener noreferrer"><div><b>Расчет и перерасчет нормы КБЖУ</b><small style="display:block;color:var(--link)">Открыть бота в Telegram</small></div><b aria-hidden="true">↗</b></a>
 <section class="box"><div class="row"><h2>Неделя <span id="week"></span></h2><small id="count"></small></div>
